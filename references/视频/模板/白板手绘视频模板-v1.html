@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>白板手绘视频模板-v1 · 他们怎么想，我们做什么</title>
+<link rel="stylesheet" href="../素材/fonts/zcool-kuaile/index.css">
+<link rel="stylesheet" href="../素材/fonts/zcool-qingke-huangyou/index.css">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    width:1080px; height:1920px; overflow:hidden;
+    font-family: "楷体","KaiTi","Microsoft YaHei",serif;
+    color:#2b2b2b;
+    background-color:#FBF8F1;
+    background-image:
+      linear-gradient(rgba(43,43,43,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43,43,43,.05) 1px, transparent 1px);
+    background-size:28px 28px;
+    padding: 44px 88px 40px;
+    display:flex; flex-direction:column;
+  }
+  .script { font-family:'ZCOOL KuaiLe',"楷体","KaiTi",serif; }
+  .tag    { font-family:'ZCOOL QingKe HuangYou',"楷体","KaiTi",serif; }
+
+  /* ===== 固定顶栏 ===== */
+  .topbar { display:flex; align-items:center; gap:26px; flex-shrink:0; margin-top:56px; }
+  .sticker {
+    width:120px; height:120px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sticker img { width:120px; height:120px; object-fit:contain; }
+  .brand-name { font-size:38px; font-weight:bold; letter-spacing:1px; }
+  .brand-sub { margin-top:5px; font-size:28px; color:#B87214; font-weight:bold; }
+
+  /* ===== 舞台：6 屏，透明度由 JS 控制 ===== */
+  .stage { flex:1; position:relative; margin-top:24px; }
+  /* 屏内容整体上移 10%：padding-bottom 384px 使 flex 居中内容上移 192px（viewport 的 10%） */
+  .screen { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding-bottom:384px; }
+
+  /* 屏1 大字海报（标题整体用黄油体：手写感 + 「重」字锐度 82.4 清晰；快乐体该字形偏软会糊） */
+  .big-title { position:relative; display:inline-block; font-size:104px; font-weight:bold; line-height:1.4; color:#2b2b2b; font-family:"ZCOOL QingKe HuangYou","楷体",serif; }
+  .big-title .cur { color:#B87214; }
+  .ul { position:absolute; left:0; right:0; bottom:-16px; height:15px; }
+  .ul path { stroke:#FDBA3E; stroke-width:12; stroke-linecap:round; fill:none; stroke-dasharray:800; stroke-dashoffset:800; }
+  .s1-lamp { width:290px; margin-bottom:24px; }
+  .s1-lamp svg { width:100%; height:auto; display:block; }
+
+  /* 屏2 痛点列表 */
+  .kick { font-size:46px; color:#B87214; font-weight:bold; margin-bottom:14px; }
+  .s2-points { width:100%; display:flex; flex-direction:column; gap:62px; }
+  .pt { display:flex; align-items:center; gap:42px; text-align:left; }
+  .pt-num {
+    width:112px; height:112px; flex-shrink:0;
+    background:#FDBA3E; border:4px solid #2b2b2b;
+    border-radius: 60% 40% 55% 45% / 45% 55% 40% 60%;
+    box-shadow: 5px 6px 0 rgba(43,43,43,.10);
+    font-size:58px; font-weight:bold; color:#2b2b2b;
+    display:flex; align-items:center; justify-content:center; transform:rotate(-3deg);
+  }
+  .pt-t { font-size:52px; font-weight:bold; }
+  .pt-d { margin-top:12px; font-size:41px; color:#6b6b6b; line-height:1.5; font-weight:600; }
+  .hl {
+    background: linear-gradient(transparent 55%, rgba(253,186,62,.48) 55%);
+    border-radius: 8px 3px 10px 4px / 4px 10px 3px 8px;
+    padding: 0 5px; font-weight:bold; color:#B87214;
+  }
+  /* 屏2 末尾过渡气泡：指向下一屏 */
+  .s2-ask {
+    position:relative; margin-top:50px; padding:24px 54px;
+    background:#fff; border:4px solid #B87214;
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    box-shadow: 5px 6px 0 rgba(43,43,43,.08);
+    font-size:46px; font-weight:bold; color:#B87214;
+    display:inline-block;
+  }
+  .s2-ask::after {
+    content:''; position:absolute; left:50%; top:100%;
+    transform:translateX(-50%);
+    border-left:20px solid transparent; border-right:20px solid transparent;
+    border-top:28px solid #B87214;
+  }
+
+  /* 屏3/4 人物：手绘头像 + 对话气泡 */
+  .p-row { display:flex; align-items:flex-start; gap:44px; width:100%; justify-content:center; }
+  .p-left { display:flex; flex-direction:column; align-items:center; flex-shrink:0; width:280px; }
+  .p-avatar { width:250px; height:250px; transform:rotate(-2deg); }
+  .p-avatar svg { width:100%; height:100%; }
+  .p-name { margin-top:14px; font-size:40px; font-weight:bold; color:#2b2b2b; }
+  .p-title { margin-top:4px; font-size:26px; color:#888; font-weight:600; }
+  .p-bubble {
+    position:relative; flex:1; max-width:680px; min-height:240px;
+    background:#fff; border:4px solid #2b2b2b;
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    box-shadow: 6px 7px 0 rgba(43,43,43,.09);
+    padding: 38px 46px; text-align:left;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .p-bubble::before {
+    content:''; position:absolute; left:-28px; top:46px;
+    width:0; height:0;
+    border-top:15px solid transparent; border-bottom:15px solid transparent; border-right:28px solid #2b2b2b;
+  }
+  .p-say { font-size:32px; color:#B87214; font-weight:bold; margin-bottom:14px; }
+  .pq { position:relative; font-size:58px; font-weight:bold; line-height:1.5; color:#2b2b2b; }
+  .qhl { position:relative; display:inline-block; color:#B87214; }
+  .qhl svg { position:absolute; left:-14px; right:-14px; top:-12px; bottom:-10px; width:calc(100% + 28px); height:calc(100% + 22px); }
+  .qhl ellipse { stroke:#FDBA3E; stroke-width:8; fill:none; stroke-linecap:round; stroke-dasharray:900; stroke-dashoffset:900; }
+  .p-exp { margin-top:56px; padding:26px 34px 26px 44px; background:#FEF6E7; border-radius:20px; position:relative; font-family:'ZCOOL KuaiLe',"楷体","KaiTi",serif; font-size:36px; color:#6b6b6b; line-height:1.6; font-weight:600; }
+  .p-exp::before { content:''; position:absolute; left:0; top:20px; bottom:20px; width:8px; border-radius:4px; background:#FDBA3E; }
+  .p-exp b { color:#B87214; }
+
+  /* 屏5 行动力 */
+  .h-title { font-size:64px; font-weight:bold; margin-bottom:40px; }
+  .h-title .cur { color:#B87214; }
+  .s5-top { display:flex; align-items:center; justify-content:center; gap:46px; margin-bottom:34px; }
+  .s5-title { margin-bottom:0; }
+  .s5-hero { width:236px; flex-shrink:0; transform:rotate(2deg); }
+  .s5-hero svg { width:100%; height:auto; display:block; }
+  .s5-points { width:100%; display:flex; flex-direction:column; gap:42px; }
+  .s5-foot { margin-top:52px; font-size:36px; color:#B87214; font-weight:bold; transform:rotate(-1deg); }
+
+  /* 屏6 结尾 */
+  .s6-quote { position:relative; display:inline-block; font-size:78px; font-weight:bold; line-height:1.5; }
+  .s6-quote .cur { color:#B87214; }
+  .s6-quote svg { position:absolute; left:-20px; right:-20px; top:-22px; bottom:-18px; width:calc(100% + 40px); height:calc(100% + 40px); }
+  .s6-quote ellipse { stroke:#FDBA3E; stroke-width:9; fill:none; stroke-linecap:round; stroke-dasharray:1200; stroke-dashoffset:1200; }
+  .s6-sub { margin-top:70px; font-size:44px; color:#2b2b2b; font-weight:bold; transform:rotate(-2deg); }
+  .s6-sub .cur { color:#B87214; }
+  .s6-sig { margin-top:70px; font-size:40px; color:#2b2b2b; font-weight:bold; transform:rotate(-2deg); }
+  .s6-sig .cur { color:#B87214; }
+</style>
+</head>
+<body>
+  <!-- 固定顶栏 -->
+  <div class="topbar">
+    <div class="sticker"><img src="../素材/图片拟人化与动画生成.png" alt="logo"></div>
+    <div>
+      <div class="brand-name script" id="brandName"></div>
+      <div class="brand-sub tag" id="brandSub"></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <!-- 屏1 大字海报：手绘灯泡 + 标题 -->
+    <section class="screen s1" id="s1">
+      <div class="s1-lamp" id="lamp"><svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+        <g transform="rotate(-3 130 130)">
+          <g stroke="#FDBA3E" stroke-width="9" stroke-linecap="round">
+            <line x1="130" y1="18" x2="130" y2="42"/>
+            <line x1="192" y1="48" x2="174" y2="66"/>
+            <line x1="222" y1="110" x2="198" y2="114"/>
+            <line x1="192" y1="172" x2="174" y2="154"/>
+            <line x1="130" y1="222" x2="130" y2="198"/>
+            <line x1="68" y1="172" x2="86" y2="154"/>
+            <line x1="38" y1="110" x2="62" y2="114"/>
+            <line x1="68" y1="48" x2="86" y2="66"/>
+          </g>
+          <path d="M82 108 C82 62 108 50 130 50 C152 50 178 62 178 108 C178 130 167 140 163 156 L97 156 C93 140 82 130 82 108 Z" fill="#FEF1C4" stroke="#2b2b2b" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M100 76 Q 110 62 128 60" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+          <g stroke="#2b2b2b" stroke-width="5" stroke-linecap="round" fill="none">
+            <path d="M120 118 L120 142"/>
+            <path d="M140 118 L140 142"/>
+            <path d="M120 148 Q 130 156 140 148"/>
+          </g>
+          <rect x="97" y="156" width="66" height="18" fill="#B87214" stroke="#2b2b2b" stroke-width="6"/>
+          <path d="M99 174 L161 174 L164 196 L96 196 Z" fill="#FDBA3E" stroke="#2b2b2b" stroke-width="6" stroke-linejoin="round"/>
+          <line x1="103" y1="185" x2="157" y2="185" stroke="#B87214" stroke-width="5"/>
+        </g>
+      </svg></div>
+      <div class="big-title" id="bigTitle"></div>
+    </section>
+
+    <!-- 屏2 痛点列表 -->
+    <section class="screen s2" id="s2">
+      <div class="kick tag" id="kick"></div>
+      <div class="s2-points">
+        <div class="pt" id="p1"><div class="pt-num tag">1</div><div class="pt-t script"></div></div>
+        <div class="pt" id="p2"><div class="pt-num tag">2</div><div class="pt-t script"></div></div>
+        <div class="pt" id="p3"><div class="pt-num tag">3</div><div class="pt-t script"></div></div>
+      </div>
+      <div class="s2-ask tag" id="ask"></div>
+    </section>
+
+    <!-- 屏3 李开复 -->
+    <section class="screen s3" id="s3">
+      <div class="p-row">
+        <div class="p-left">
+          <div class="p-avatar" id="av3"><!--AVATAR_S3-->
+          </div>
+          <div class="p-name tag" id="nm3"></div>
+          <div class="p-title tag" id="tt3"></div>
+        </div>
+        <div class="p-bubble" id="bb3">
+          <div class="p-say tag" id="say3"></div>
+          <div class="pq script" id="q3"></div>
+        </div>
+      </div>
+      <div class="p-exp" id="e3"></div>
+    </section>
+
+    <!-- 屏4 奥特曼 -->
+    <section class="screen s4" id="s4">
+      <div class="p-row">
+        <div class="p-left">
+          <div class="p-avatar" id="av4"><!--AVATAR_S4-->
+          </div>
+          <div class="p-name tag" id="nm4"></div>
+          <div class="p-title tag" id="tt4"></div>
+        </div>
+        <div class="p-bubble" id="bb4">
+          <div class="p-say tag" id="say4"></div>
+          <div class="pq script" id="q4"></div>
+        </div>
+      </div>
+      <div class="p-exp" id="e4"></div>
+    </section>
+
+    <!-- 屏5 行动力 -->
+    <section class="screen s5" id="s5">
+      <div class="s5-top">
+        <div class="h-title script s5-title" id="actTitle"></div>
+        <div class="s5-hero" id="s5hero"><svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">
+          <g transform="rotate(-5 120 55)">
+            <rect x="55" y="11" width="130" height="88" rx="10" fill="#fff" stroke="#FDBA3E" stroke-width="9"/>
+            <line x1="75" y1="38" x2="165" y2="38" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/>
+            <line x1="77" y1="58" x2="163" y2="58" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/>
+            <line x1="79" y1="78" x2="161" y2="78" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <path d="M 96 202 Q 68 150 66 100" fill="none" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round"/>
+          <path d="M 144 202 Q 172 150 174 100" fill="none" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="68" cy="98" r="8" fill="#2b2b2b"/>
+          <circle cx="172" cy="98" r="8" fill="#2b2b2b"/>
+          <circle cx="120" cy="150" r="40" fill="#fff" stroke="#2b2b2b" stroke-width="7"/>
+          <circle cx="105" cy="143" r="4.5" fill="#2b2b2b"/>
+          <circle cx="135" cy="143" r="4.5" fill="#2b2b2b"/>
+          <path d="M 108 162 Q 120 173 132 162" fill="none" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/>
+          <path d="M 92 195 L 90 234 L 150 234 L 148 195 Q 120 188 92 195 Z" fill="#fff" stroke="#2b2b2b" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M 100 234 L 98 272" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round"/>
+          <path d="M 140 234 L 142 272" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round"/>
+          <path d="M 84 272 L 112 272" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round"/>
+          <path d="M 128 272 L 156 272" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round"/>
+        </svg></div>
+      </div>
+      <div class="s5-points">
+        <div class="pt" id="a1"><div class="pt-num tag">1</div><div><div class="pt-t script"></div><div class="pt-d"></div></div></div>
+        <div class="pt" id="a2"><div class="pt-num tag">2</div><div><div class="pt-t script"></div><div class="pt-d"></div></div></div>
+        <div class="pt" id="a3"><div class="pt-num tag">3</div><div><div class="pt-t script"></div><div class="pt-d"></div></div></div>
+      </div>
+      <div class="s5-foot tag" id="actFoot"></div>
+    </section>
+
+    <!-- 屏6 结尾 -->
+    <section class="screen s6" id="s6">
+      <div class="s6-quote script" id="close">
+        <svg preserveAspectRatio="none"><ellipse id="closeEllipse" cx="50%" cy="50%" rx="49%" ry="49%"/></svg>
+      </div>
+      <div class="s6-sig tag" id="sig"></div>
+    </section>
+  </div>
+
+<script src="copy.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const C = window.COPY;
+  const S = C.screens;
+  const TIMES = S.map(s => s.at), DUR = C.dur, SUBS = C.subs;
+  const HEAD = S[0].head, TAIL = S[0].tail, TITLE = HEAD + TAIL;
+  const screens = [$('s1'), $('s2'), $('s3'), $('s4'), $('s5'), $('s6')];
+
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const ease  = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2;
+
+  function setPop(el, dt, dur, delay, rot) {
+    if (!el) return;
+    const p = clamp((dt - delay) / dur, 0, 1), e = ease(p);
+    if (p <= 0) { el.style.opacity = 0; el.style.transform = `translateY(40px) scale(.96) rotate(${rot}deg)`; return; }
+    el.style.opacity = e;
+    el.style.transform = `translateY(${(40*(1-e)).toFixed(2)}px) scale(${(0.96+0.04*e).toFixed(3)}) rotate(${rot}deg)`;
+  }
+  function setDraw(el, dt, dur, delay, total) {
+    if (!el) return;
+    const p = clamp((dt - delay) / dur, 0, 1), e = ease(p);
+    el.style.strokeDashoffset = total * (1 - e);
+  }
+
+  /* 文案填充：*词* 高亮标记 → 按样式类转成 span；由 copy.js 驱动，HTML 只留结构 */
+  function rich(text, cls) {
+    const parts = text.split('*');
+    let html = '';
+    for (let i = 0; i < parts.length; i++)
+      html += i % 2 === 1 ? `<span class="${cls}">${parts[i]}</span>` : parts[i];
+    return html;
+  }
+  function richQhl(text, id) {
+    const parts = text.split('*');
+    let html = '';
+    for (let i = 0; i < parts.length; i++)
+      html += i % 2 === 1
+        ? `<span class="qhl">${parts[i]}<svg preserveAspectRatio="none"><ellipse id="${id}" cx="50%" cy="50%" rx="49%" ry="49%"/></svg></span>`
+        : parts[i];
+    return html;
+  }
+  function initCopy() {
+    const s2 = S[1], s3 = S[2], s4 = S[3], s5 = S[4], s6 = S[5];
+    $('brandName').textContent = C.brandName;
+    $('brandSub').textContent = SUBS[0];
+    $('kick').textContent = s2.kick.text;
+    ['p1','p2','p3'].forEach((id, i) => { $(id).querySelector('.pt-t').textContent = s2.points[i].text; });
+    $('ask').textContent = s2.ask.text;
+    $('nm3').textContent = s3.name.text;   $('tt3').textContent = s3.title.text;
+    $('say3').textContent = s3.say.text;   $('q3').innerHTML = richQhl(s3.quote.text, 'ellipse3');
+    $('e3').innerHTML = rich(s3.exp.text, 'b');
+    $('nm4').textContent = s4.name.text;   $('tt4').textContent = s4.title.text;
+    $('say4').textContent = s4.say.text;   $('q4').innerHTML = richQhl(s4.quote.text, 'ellipse4');
+    $('e4').innerHTML = rich(s4.exp.text, 'b');
+    $('actTitle').innerHTML = rich(s5.title.text, 'cur');
+    ['a1','a2','a3'].forEach((id, i) => {
+      const it = s5.items[i], box = $(id);
+      box.querySelector('.pt-t').textContent = it.t;
+      box.querySelector('.pt-d').innerHTML = rich(it.d, 'hl');
+    });
+    $('actFoot').textContent = s5.foot.text;
+    const cl = $('close');
+    const svg = cl.querySelector('svg');
+    cl.innerHTML = rich(s6.quote.text, 'cur');
+    cl.appendChild(svg);
+    $('sig').innerHTML = rich(s6.sig.text, 'cur');
+  }
+
+  function renderS1(t) {
+    const chars = clamp(Math.floor(t / 110), 0, TITLE.length);
+    const shown = TITLE.slice(0, chars);
+    const h = shown.slice(0, HEAD.length);
+    const tt = shown.slice(HEAD.length);
+    $('bigTitle').innerHTML =
+      h + (tt ? `<br><span class="cur">${tt}</span>` : '')
+      + '<svg class="ul" viewBox="0 0 700 16" preserveAspectRatio="none"><path id="ulPath" d="M10 12 Q 180 4 350 11 T 690 9"/></svg>';
+    setDraw($('ulPath'), t, 1100, 1700, 800);
+    setPop($('lamp'), t, 550, 200, 0);
+  }
+  function renderS2(t) {
+    const sc = S[1], dt = t - sc.at;
+    setPop($('kick'), dt, 400, sc.kick.at - sc.at, -2);
+    setPop($('p1'), dt, 450, sc.points[0].at - sc.at, -.4);
+    setPop($('p2'), dt, 450, sc.points[1].at - sc.at, -.4);
+    setPop($('p3'), dt, 450, sc.points[2].at - sc.at, -.4);
+    setPop($('ask'), dt, 500, sc.ask.at - sc.at, -1);
+  }
+  function renderS3(t) {
+    const sc = S[2], dt = t - sc.at;
+    setPop($('av3'), dt, 500, 0, -2);
+    setPop($('nm3'), dt, 400, sc.name.at - sc.at, 0);
+    setPop($('tt3'), dt, 400, sc.title.at - sc.at, 0);
+    setPop($('bb3'), dt, 500, 700, 0);
+    setPop($('say3'), dt, 400, sc.say.at - sc.at, 0);
+    setPop($('q3'), dt, 500, sc.quote.at - sc.at, 0);
+    setDraw($('ellipse3'), dt, 900, sc.quote.at - sc.at + 900, 900);
+    setPop($('e3'), dt, 500, sc.exp.at - sc.at, 0);
+  }
+  function renderS4(t) {
+    const sc = S[3], dt = t - sc.at;
+    setPop($('av4'), dt, 500, 0, -2);
+    setPop($('nm4'), dt, 400, sc.name.at - sc.at, 0);
+    setPop($('tt4'), dt, 400, sc.title.at - sc.at, 0);
+    setPop($('bb4'), dt, 500, 700, 0);
+    setPop($('say4'), dt, 400, sc.say.at - sc.at, 0);
+    setPop($('q4'), dt, 500, sc.quote.at - sc.at, 0);
+    setDraw($('ellipse4'), dt, 900, sc.quote.at - sc.at + 900, 900);
+    setPop($('e4'), dt, 500, sc.exp.at - sc.at, 0);
+  }
+  function renderS5(t) {
+    const sc = S[4], dt = t - sc.at;
+    setPop($('actTitle'), dt, 450, sc.title.at - sc.at, -2);
+    setPop($('s5hero'), dt, 500, 120, -2);
+    setPop($('a1'), dt, 450, sc.items[0].at - sc.at, -.4);
+    setPop($('a2'), dt, 450, sc.items[1].at - sc.at, -.4);
+    setPop($('a3'), dt, 450, sc.items[2].at - sc.at, -.4);
+    setPop($('actFoot'), dt, 500, sc.foot.at - sc.at, 0);
+  }
+  function renderS6(t) {
+    const sc = S[5], dt = t - sc.at;
+    setPop($('close'), dt, 500, sc.quote.at - sc.at, 0);
+    setDraw($('closeEllipse'), dt, 1000, sc.quote.at - sc.at + 700, 1200);
+    setPop($('sig'), dt, 500, sc.sig.at - sc.at, -2);
+  }
+
+  function render(t) {
+    screens.forEach((s, k) => {
+      const start = TIMES[k];
+      const end = (k === screens.length - 1) ? DUR : TIMES[k + 1];
+      let op = 0;
+      if (t < start) op = 0;
+      else if (t < start + 500) op = (t - start) / 500;
+      else if (t < end - 300) op = 1;
+      else if (t < end) op = clamp(1 - (t - (end - 300)) / 300, 0, 1);
+      s.style.opacity = op;
+    });
+    // 顶栏副题跟随当前屏
+    let cur = 0;
+    for (let k = 0; k < TIMES.length; k++) if (t >= TIMES[k]) cur = k;
+    const sub = SUBS[cur];
+    if ($('brandSub').textContent !== sub) $('brandSub').textContent = sub;
+    renderS1(t); renderS2(t); renderS3(t); renderS4(t); renderS5(t); renderS6(t);
+  }
+
+  /* 预览模式：自动播放 */
+  let mode = 'auto', cur = 0, startT = 0;
+  function frame(now) {
+    if (mode === 'auto') { cur = now - startT; render(cur); requestAnimationFrame(frame); }
+  }
+  /* 视频模式：外部逐帧驱动 */
+  window.__setTime = function (t) { mode = 'manual'; cur = t; render(t); };
+  window.__play = function () { mode = 'auto'; startT = performance.now() - cur; requestAnimationFrame(frame); };
+  initCopy();
+  render(0);
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>

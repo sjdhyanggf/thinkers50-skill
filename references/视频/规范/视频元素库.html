@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>视频元素库 · 点卡片播放</title>
+<link rel="stylesheet" href="../素材/fonts/zcool-kuaile/index.css">
+<link rel="stylesheet" href="../素材/fonts/zcool-qingke-huangyou/index.css">
+<link rel="stylesheet" href="../素材/fonts/ma-shan-zheng/index.css">
+<link rel="stylesheet" href="../素材/fonts/zhi-mang-xing/index.css">
+<link rel="stylesheet" href="../素材/fonts/long-cang/index.css">
+<link rel="stylesheet" href="../素材/fonts/zcool-xiaowei/index.css">
+<style>
+  /* ===== 页面基座：白板风 ===== */
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:"楷体","KaiTi","Microsoft YaHei",serif;
+    color:#2b2b2b; background:#FBF8F1;
+    padding:40px 48px 80px;
+  }
+  .script { font-family:'ZCOOL KuaiLe',"楷体","KaiTi",serif; }
+  .tag { font-family:'ZCOOL QingKe HuangYou',"楷体","KaiTi",serif; }
+
+  header.top { display:flex; align-items:center; gap:24px; margin-bottom:12px; }
+  .sticker {
+    width:88px; height:88px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sticker img { width:88px; height:88px; object-fit:contain; }
+  h1 { font-size:40px; }
+  .hint { font-size:20px; color:#B87214; font-weight:bold; margin:8px 0 32px; }
+
+  /* ===== 类别 ===== */
+  h2.cat {
+    font-size:32px; margin:48px 0 20px; padding-left:18px;
+    border-left:10px solid #FDBA3E; color:#B87214;
+    cursor:pointer; user-select:none; display:inline-block;
+  }
+  h2.cat::before { content:'▾ '; color:#FDBA3E; }
+  h2.cat.closed::before { content:'▸ '; }
+
+  /* ===== 卡片 ===== */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:26px; }
+  .card {
+    background:#fff; border:4px solid #2b2b2b;
+    border-radius:20px 6px 24px 8px/8px 24px 6px 20px;
+    box-shadow:6px 7px 0 rgba(43,43,43,.08);
+    overflow:hidden; cursor:pointer;
+    transition:transform .12s ease;
+  }
+  .card:hover { transform:translateY(-3px) rotate(-.3deg); }
+  .card:active { transform:scale(.99); }
+  .id-badge {
+    position:absolute; top:10px; left:14px;
+    background:#B87214; color:#fff; font-weight:bold; font-size:22px;
+    padding:6px 16px; border-radius:12px 4px 14px 6px/6px 14px 4px 12px;
+    box-shadow:3px 4px 0 rgba(43,43,43,.15); z-index:2;
+  }
+  .pv {
+    position:relative; height:220px; margin:10px;
+    background-color:#FBF8F1;
+    background-image:
+      linear-gradient(rgba(43,43,43,.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(43,43,43,.05) 1px,transparent 1px);
+    background-size:24px 24px;
+    border-radius:14px 5px 16px 6px/6px 16px 5px 14px;
+    border:2px dashed rgba(43,43,43,.18);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; gap:10px; padding:18px; overflow:hidden;
+  }
+  .pv.tall { height:340px; }
+  .pv .lbl { position:absolute; top:8px; left:10px; font-size:15px; color:#aaa; font-weight:bold; }
+  .meta { padding:4px 18px 18px; position:relative; }
+  .meta .name { font-size:26px; font-weight:bold; margin-top:6px; }
+  .meta .syntax { margin-top:8px; font-size:18px; color:#6b6b6b; font-family:Consolas,monospace; }
+
+  /* ===== 预览用到的元素样式（从模板提取） ===== */
+  .b  { font-weight:bold; color:#B87214; }
+  .cur{ color:#B87214; }
+  .hl {
+    background:linear-gradient(transparent 55%,rgba(253,186,62,.48) 55%);
+    border-radius:8px 3px 10px 4px/4px 10px 3px 8px; padding:0 5px;
+    font-weight:bold; color:#B87214;
+  }
+  .qhl { position:relative; display:inline-block; color:#B87214; font-weight:bold; }
+  .qhl svg { position:absolute; left:-10px; right:-10px; top:-10px; bottom:-8px; width:calc(100% + 20px); height:calc(100% + 18px); }
+  .qhl ellipse { stroke:#FDBA3E; stroke-width:8; fill:none; stroke-linecap:round; }
+
+  /* ===== E1 新增强调 ===== */
+  .del { position:relative; color:#B87214; font-weight:bold; }
+  .del::after { content:''; position:absolute; left:-4px; right:-4px; top:52%; height:6px;
+    background:#E05B4D; border-radius:3px; transform:rotate(-1.5deg); }
+
+  .u2 { border-bottom:4px double #B87214; padding-bottom:3px; color:#B87214; font-weight:bold; }
+
+  .hlb { background:linear-gradient(transparent 55%,rgba(110,168,254,.45) 55%); }
+  .hlg { background:linear-gradient(transparent 55%,rgba(126,211,129,.5) 55%); }
+  .hlp { background:linear-gradient(transparent 55%,rgba(255,166,201,.5) 55%); }
+
+  .qhl-r ellipse { stroke:#E05B4D; }
+  .qhl-b ellipse { stroke:#5C9DF6; }
+  .qhl-g ellipse { stroke:#5FB868; }
+
+  .bigk { font-size:1.55em; font-weight:bold; color:#B87214; display:inline-block; transform:rotate(-2deg); }
+
+  .star { color:#B87214; font-weight:bold; }
+  .star::before { content:'★'; color:#FDBA3E; margin-right:5px; font-size:1.15em; }
+
+  .note { position:relative; display:inline-block; color:#B87214; font-weight:bold; }
+  .note b { position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%) rotate(3deg);
+    font-size:15px; font-weight:bold; color:#2b2b2b; white-space:nowrap;
+    background:#fff; border:3px solid #2b2b2b; border-radius:14px 4px 12px 4px/4px 12px 4px 14px;
+    padding:4px 10px; box-shadow:3px 4px 0 rgba(43,43,43,.10); }
+  .note b::before { content:''; position:absolute; right:100%; top:50%; width:0; height:0; margin-top:-9px;
+    border-top:9px solid transparent; border-bottom:9px solid transparent; border-right:13px solid #2b2b2b; }
+
+  .big-t { font-size:44px; font-weight:bold; line-height:1.4; font-family:'ZCOOL QingKe HuangYou',"楷体",serif; }
+  .big-t .cur { color:#B87214; }
+  .ul-wrap { position:relative; display:inline-block; }
+  .ul-wrap svg.ul { display:block; width:100%; height:16px; margin-top:4px; }
+  .ul-wrap path { stroke:#FDBA3E; stroke-width:12; stroke-linecap:round; fill:none; }
+
+  .bubble {
+    position:relative; background:#fff; border:4px solid #2b2b2b;
+    border-radius:255px 15px 225px 15px/15px 225px 15px 255px;
+    box-shadow:5px 6px 0 rgba(43,43,43,.09);
+    padding:18px 26px; font-size:24px; font-weight:bold; max-width:86%;
+  }
+  .bubble::before { content:''; position:absolute; left:-20px; top:30px; width:0; height:0;
+    border-top:11px solid transparent; border-bottom:11px solid transparent; border-right:22px solid #2b2b2b; }
+  .bubble .say { font-size:16px; color:#B87214; font-weight:bold; margin-bottom:6px; }
+
+  .exp {
+    position:relative; background:#FEF6E7; border-radius:12px;
+    padding:12px 16px 12px 26px; font-size:20px; color:#6b6b6b; font-weight:600; max-width:88%;
+  }
+  .exp::before { content:''; position:absolute; left:0; top:14px; bottom:14px; width:6px; border-radius:3px; background:#FDBA3E; }
+
+  .pt-num {
+    width:46px; height:46px; flex-shrink:0; background:#FDBA3E; border:3px solid #2b2b2b;
+    border-radius:60% 40% 55% 45%/45% 55% 40% 60%;
+    box-shadow:3px 4px 0 rgba(43,43,43,.10);
+    font-size:26px; font-weight:bold; color:#2b2b2b;
+    display:inline-flex; align-items:center; justify-content:center; transform:rotate(-3deg);
+  }
+  .sticker-el {
+    background:#fff; border:4px solid #2b2b2b; border-radius:55% 45% 52% 48%/46% 56% 44% 54%;
+    box-shadow:5px 6px 0 rgba(43,43,43,.10); padding:16px 22px; transform:rotate(-2.5deg);
+    font-size:22px; font-weight:bold;
+  }
+  .pt-row { display:flex; align-items:center; gap:16px; text-align:left; font-size:22px; font-weight:bold; }
+
+  /* ===== E3 新容器：思维云 / 气泡变体 / 便签纸 / 印章 / 漫画格 ===== */
+  .cloud { position:relative; background:#FEF9EE; border:4px solid #B87214;
+    border-radius:62% 55% 60% 55% / 55% 62% 55% 60%; padding:20px 30px;
+    font-size:23px; font-weight:bold; max-width:86%; }
+  .cloud::after { content:''; position:absolute; left:40px; bottom:-16px; width:0; height:0;
+    border-left:14px solid transparent; border-right:14px solid transparent; border-top:16px solid #B87214; }
+  .cloud::before { content:''; position:absolute; left:40px; bottom:-11px; width:0; height:0;
+    border-left:14px solid transparent; border-right:14px solid transparent; border-top:16px solid #FEF9EE; }
+
+  .bubble-t { position:relative; background:#fff; border:4px solid #2b2b2b;
+    border-radius:255px 15px 225px 15px/15px 225px 15px 255px;
+    box-shadow:5px 6px 0 rgba(43,43,43,.09); padding:14px 22px; font-size:22px; font-weight:bold; max-width:88%; }
+  .bubble-t::before { content:''; position:absolute; top:-18px; left:44px; width:0; height:0;
+    border-left:12px solid transparent; border-right:12px solid transparent; border-bottom:18px solid #2b2b2b; }
+  .bubble-t::after { content:''; position:absolute; top:-11px; left:44px; width:0; height:0;
+    border-left:12px solid transparent; border-right:12px solid transparent; border-bottom:18px solid #fff; }
+
+  .note-paper { position:relative; background:#FFF3C4; padding:20px 24px;
+    font-size:22px; font-weight:bold; line-height:1.4; transform:rotate(-2.5deg);
+    box-shadow:4px 5px 0 rgba(43,43,43,.10); max-width:88%; }
+  .note-paper::before { content:''; position:absolute; top:-12px; left:50%; margin-left:-30px;
+    width:60px; height:18px; background:rgba(253,186,62,.55); transform:rotate(2deg);
+    border-left:2px dashed rgba(43,43,43,.25); border-right:2px dashed rgba(43,43,43,.25); }
+
+  .stamp { display:inline-block; border:5px solid #E05B4D; border-radius:50%;
+    padding:16px 22px; font-size:26px; font-weight:bold; color:#E05B4D;
+    transform:rotate(-8deg); letter-spacing:2px; box-shadow:inset 0 0 0 3px rgba(224,91,77,.22), 4px 5px 0 rgba(43,43,43,.08); }
+
+  .panel { display:flex; align-items:center; gap:16px; background:#fff; border:5px solid #2b2b2b;
+    border-radius:16px 4px 18px 6px/6px 18px 4px 16px; box-shadow:5px 6px 0 rgba(43,43,43,.09);
+    padding:14px 18px; max-width:92%; }
+  .panel .emote { font-size:42px; font-weight:bold; color:#B87214; }
+
+  .svg-box { width:120px; height:auto; }
+  .svg-box svg { width:100%; height:auto; display:block; }
+
+  /* ===== 动画 ===== */
+  .anim-pop { animation:pop .5s cubic-bezier(.2,.6,.3,1) both; }
+  @keyframes pop { from { opacity:0; transform:translateY(30px) scale(.95); } to { opacity:1; transform:none; } }
+
+  .anim-drop { animation:drop .6s cubic-bezier(.22,1.6,.4,1) both; }
+  @keyframes drop { 0% { opacity:0; transform:translateY(-70px) scale(.92); }
+    55% { opacity:1; transform:translateY(10px) scale(1.03); }
+    78% { transform:translateY(-5px) scale(1); }
+    100% { opacity:1; transform:none; } }
+
+  .anim-zoom { animation:zoom .5s cubic-bezier(.25,1.3,.4,1) both; }
+  @keyframes zoom { from { opacity:0; transform:scale(.4); } to { opacity:1; transform:scale(1); } }
+
+  .anim-draw path, .anim-draw ellipse { animation:draw 1.1s ease forwards; }
+  @keyframes draw { from { stroke-dashoffset:800; } to { stroke-dashoffset:0; } }
+  .pv .done path, .pv .done ellipse { stroke-dashoffset:0 !important; animation:none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="sticker"><img src="../素材/图片拟人化与动画生成.png" alt="logo"></div>
+  <div><h1 class="script">视频元素库</h1></div>
+</header>
+<div class="hint tag">静态展示 · 点卡片播放 · 引用格式「E101 放 s3 quote」</div>
+
+<main id="app"></main>
+
+<script>
+/* ============================================================
+   元素库数据：新增示例往对应类别 items 数组里 push 一条即可
+   item 字段：
+     id      编号（E101…）
+     name    名称
+     syntax  语法/位置说明
+     type    pop | typewriter | draw
+     html    预览区 HTML（元素带 data-pop 参与 pop 动画）
+     text    仅 typewriter：要打出的文字
+     stagger pop 依次出现间隔（ms，默认 250）
+============================================================ */
+/* 人物头像 SVG 内联（file:// 下 <img> 加载本地 SVG 有兼容问题；新增头像在此添加并同步 E6 引用） */
+const AVATARS = {
+  taleb:
+    '<path d="M62 240 C62 192 92 174 120 174 C148 174 178 192 178 240 Z" fill="#3A5A78" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"/>'
+  + '<path d="M107 174 L116 204 L125 174" fill="#B87333" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>'
+  + '<rect x="104" y="150" width="32" height="28" rx="10" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<ellipse cx="120" cy="110" rx="50" ry="54" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<path d="M68 96 C68 54 88 44 120 44 C152 44 172 54 172 96 C170 60 152 50 120 50 C88 50 70 60 68 96" fill="#2b2b2b"/>'
+  + '<path d="M88 50 C92 66 104 74 118 68 C112 56 112 48 112 48" fill="#2b2b2b"/>'
+  + '<ellipse cx="67" cy="112" rx="9" ry="13" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<ellipse cx="173" cy="112" rx="9" ry="13" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<path d="M76 126 C76 148 94 166 120 166 C146 166 164 148 164 126 C156 144 140 154 120 154 C100 154 84 144 76 126 Z" fill="#2b2b2b" stroke="#2b2b2b" stroke-width="2" stroke-linejoin="round"/>'
+  + '<circle cx="104" cy="114" r="5" fill="#2b2b2b"/>'
+  + '<circle cx="136" cy="114" r="5" fill="#2b2b2b"/>'
+  + '<path d="M90 100 Q104 94 118 100" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+  + '<path d="M122 100 Q136 94 150 100" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+  + '<path d="M121 116 C123 126 119 130 115 132" stroke="#2b2b2b" stroke-width="4" fill="none"/>',
+  buffett:
+    '<path d="M62 240 C62 192 92 174 120 174 C148 174 178 192 178 240 Z" fill="#4A5A6B" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"/>'
+  + '<path d="M107 174 L116 204 L125 174" fill="#A0413E" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>'
+  + '<rect x="104" y="150" width="32" height="28" rx="10" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<ellipse cx="120" cy="110" rx="50" ry="54" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<path d="M70 98 C70 58 90 48 120 48 C150 48 170 58 170 98 C168 62 150 52 120 52 C90 52 72 62 70 98" fill="#D8D2C6"/>'
+  + '<path d="M92 52 C96 66 106 72 118 68 C112 58 112 50 112 50" fill="#D8D2C6"/>'
+  + '<ellipse cx="69" cy="112" rx="9" ry="13" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<ellipse cx="171" cy="112" rx="9" ry="13" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<circle cx="104" cy="114" r="16" fill="rgba(255,255,255,.3)" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<circle cx="136" cy="114" r="16" fill="rgba(255,255,255,.3)" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<path d="M120 110 L120 118" stroke="#2b2b2b" stroke-width="4"/>'
+  + '<path d="M88 112 L72 106" stroke="#2b2b2b" stroke-width="4"/>'
+  + '<path d="M152 112 L168 106" stroke="#2b2b2b" stroke-width="4"/>'
+  + '<circle cx="104" cy="114" r="5" fill="#2b2b2b"/>'
+  + '<circle cx="136" cy="114" r="5" fill="#2b2b2b"/>'
+  + '<path d="M92 100 Q104 94 116 100" stroke="#A9A294" stroke-width="4" fill="none"/>'
+  + '<path d="M124 100 Q136 94 148 100" stroke="#A9A294" stroke-width="4" fill="none"/>'
+  + '<path d="M121 128 C123 136 120 140 117 142" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+  + '<path d="M108 148 Q120 156 132 148" stroke="#2b2b2b" stroke-width="4" fill="none"/>',
+  lee:
+    '<path d="M62 240 C62 192 92 174 120 174 C148 174 178 192 178 240 Z" fill="#3F4A55" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"/>'
+  + '<path d="M107 174 L116 204 L125 174" fill="#B87214" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>'
+  + '<rect x="104" y="150" width="32" height="28" rx="10" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<ellipse cx="120" cy="108" rx="52" ry="56" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<path d="M68 96 C68 54 88 44 120 44 C152 44 172 54 172 96 C170 60 152 50 120 50 C88 50 70 60 68 96" fill="#2b2b2b"/>'
+  + '<ellipse cx="67" cy="110" rx="9" ry="13" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<ellipse cx="173" cy="110" rx="9" ry="13" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<rect x="78" y="90" width="42" height="34" rx="9" fill="rgba(255,255,255,.5)" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<rect x="120" y="90" width="42" height="34" rx="9" fill="rgba(255,255,255,.5)" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<path d="M120 100 L120 114" stroke="#2b2b2b" stroke-width="4"/>'
+  + '<path d="M84 88 Q74 82 68 84" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+  + '<path d="M156 88 Q166 82 172 84" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+  + '<circle cx="99" cy="106" r="4" fill="#2b2b2b"/>'
+  + '<circle cx="141" cy="106" r="4" fill="#2b2b2b"/>'
+  + '<path d="M88 80 Q100 74 112 80" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+  + '<path d="M128 80 Q140 74 152 80" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+  + '<path d="M120 116 C123 126 119 130 115 132" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+  + '<path d="M106 142 Q120 150 134 142" stroke="#2b2b2b" stroke-width="4" fill="none"/>',
+  altman:
+    '<path d="M62 240 C62 192 92 174 120 174 C148 174 178 192 178 240 Z" fill="#2F4858" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"/>'
+  + '<path d="M107 174 L116 204 L125 174" fill="#D8C9A3" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>'
+  + '<rect x="104" y="150" width="32" height="28" rx="10" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<ellipse cx="120" cy="110" rx="50" ry="54" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<path d="M70 98 C70 58 90 48 120 48 C150 48 170 58 170 98 C168 62 150 52 120 52 C90 52 72 62 70 98" fill="#6B4F35"/>'
+  + '<path d="M92 52 C96 66 106 72 118 68 C112 58 112 50 112 50" fill="#6B4F35"/>'
+  + '<ellipse cx="69" cy="112" rx="9" ry="13" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<ellipse cx="171" cy="112" rx="9" ry="13" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<circle cx="104" cy="114" r="5" fill="#2b2b2b"/>'
+  + '<circle cx="136" cy="114" r="5" fill="#2b2b2b"/>'
+  + '<path d="M92 100 Q104 94 116 100" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+  + '<path d="M124 100 Q136 94 148 100" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+  + '<path d="M121 116 C123 126 119 130 115 132" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+  + '<path d="M110 142 Q121 149 132 142" stroke="#2b2b2b" stroke-width="4" fill="none"/>',
+  default:
+    '<path d="M62 240 C62 192 92 174 120 174 C148 174 178 192 178 240 Z" fill="#5A6472" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"/>'
+  + '<path d="M107 174 L116 204 L125 174" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>'
+  + '<rect x="104" y="150" width="32" height="28" rx="10" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<ellipse cx="120" cy="110" rx="50" ry="54" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<path d="M70 98 C70 58 90 48 120 48 C150 48 170 58 170 98 C168 62 150 52 120 52 C90 52 72 62 70 98" fill="#5A4632"/>'
+  + '<path d="M92 52 C96 66 106 72 118 68 C112 58 112 50 112 50" fill="#5A4632"/>'
+  + '<ellipse cx="69" cy="112" rx="9" ry="13" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<ellipse cx="171" cy="112" rx="9" ry="13" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>'
+  + '<circle cx="104" cy="114" r="5" fill="#2b2b2b"/>'
+  + '<circle cx="136" cy="114" r="5" fill="#2b2b2b"/>'
+  + '<path d="M92 100 Q104 94 116 100" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+  + '<path d="M124 100 Q136 94 148 100" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+  + '<path d="M121 116 C123 126 119 130 115 132" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+  + '<path d="M110 142 Q121 149 132 142" stroke="#2b2b2b" stroke-width="4" fill="none"/>'
+};
+
+const CATS = [
+  { key:'E0', title:'E0 字体', items:[
+    { id:'E001', name:'快乐体', syntax:'ZCOOL KuaiLe · 正文 / 展开（script）', type:'pop',
+      html:'<div style="font-size:16px;color:#B87214" data-pop>快乐体 · ZCOOL KuaiLe（正文）</div>'
+         +'<div class="script" style="font-size:36px;font-weight:bold" data-pop>守住原则，不漂移</div>' },
+    { id:'E002', name:'黄油体', syntax:'ZCOOL QingKe HuangYou · 标签 / 标题（tag）', type:'pop',
+      html:'<div style="font-size:16px;color:#B87214" data-pop>黄油体 · ZCOOL QingKe HuangYou（标签）</div>'
+         +'<div class="tag" style="font-size:36px;font-weight:bold" data-pop>他们怎么想，我们做什么</div>' },
+    { id:'E003', name:'楷体', syntax:'KaiTi · 系统兜底', type:'pop',
+      html:'<div style="font-size:16px;color:#B87214" data-pop>楷体 · KaiTi（兜底）</div>'
+         +'<div style="font-family:楷体,KaiTi,serif;font-size:36px;font-weight:bold" data-pop>不确定时代，靠什么决策？</div>' },
+    { id:'E004', name:'马善政楷书', syntax:'Ma Shan Zheng · 大字标题 / 引用', type:'pop',
+      html:'<div style="font-size:16px;color:#B87214" data-pop>马善政楷书 · Ma Shan Zheng（标题）</div>'
+         +'<div style="font-family:\'Ma Shan Zheng\',楷体,serif;font-size:38px;font-weight:bold" data-pop>塔勒布说：纪律最重要</div>' },
+    { id:'E005', name:'志邙星', syntax:'Zhi Mang Xing · 手写感标题', type:'pop',
+      html:'<div style="font-size:16px;color:#B87214" data-pop>志邙星 · Zhi Mang Xing（手写）</div>'
+         +'<div style="font-family:\'Zhi Mang Xing\',楷体,serif;font-size:38px;font-weight:bold" data-pop>没人能预测未来</div>' },
+    { id:'E006', name:'龙藏', syntax:'Long Cang · 灵动毛笔感', type:'pop',
+      html:'<div style="font-size:16px;color:#B87214" data-pop>龙藏 · Long Cang（毛笔）</div>'
+         +'<div style="font-family:\'Long Cang\',楷体,serif;font-size:38px;font-weight:bold" data-pop>他们怎么想，我们做什么</div>' },
+    { id:'E007', name:'站酷小薇', syntax:'ZCOOL XiaoWei · 现代圆润正文', type:'pop',
+      html:'<div style="font-size:16px;color:#B87214" data-pop>站酷小薇 · ZCOOL XiaoWei（正文）</div>'
+         +'<div style="font-family:\'ZCOOL XiaoWei\',楷体,serif;font-size:38px;font-weight:bold" data-pop>会学习，敢担责，有热爱</div>' },
+  ]},
+  { key:'E1', title:'E1 文字强调', items:[
+    { id:'E101', name:'加粗橙字', syntax:'*词* 放 exp 字段', type:'pop',
+      html:'<div data-pop>守住<span class="b">原则</span>不漂移</div>' },
+    { id:'E102', name:'橙字强调', syntax:'*词* 放 title / quote / sig 字段', type:'pop',
+      html:'<div data-pop>会学习 · 敢担责 · <span class="cur">有热爱</span></div>' },
+    { id:'E103', name:'荧光笔', syntax:'*词* 放 items.d 字段', type:'pop',
+      html:'<div data-pop>用<span class="hl">守住一个月</span>检验坚持</div>' },
+    { id:'E104', name:'椭圆描边', syntax:'*词* 放 quote 字段', type:'pop',
+      html:'<div data-pop>最可靠的是<span class="qhl">纪律<svg viewBox="0 0 100 30"><ellipse cx="50" cy="15" rx="49" ry="13" stroke-dasharray="800" stroke-dashoffset="800"/></svg></span>，不是预测</div>' },
+    { id:'E105', name:'删除线', syntax:'划掉旧说法 · 否定/修正', type:'pop',
+      html:'<div data-pop>以前靠<span class="del">预测</span>，现在看纪律</div>' },
+    { id:'E106', name:'双下划线', syntax:'双线加重 · 关键词强调', type:'pop',
+      html:'<div data-pop>最可靠的是<span class="u2">纪律</span>，不是预测</div>' },
+    { id:'E107', name:'高亮换色', syntax:'荧光笔 · 换蓝/绿/粉', type:'pop',
+      html:'<div data-pop><span class="hl hlb">蓝色</span> · <span class="hl hlg">绿色</span> · <span class="hl hlp">粉色</span></div>' },
+    { id:'E108', name:'描边换色', syntax:'椭圆描边 · 换红/蓝/绿', type:'pop',
+      html:'<div data-pop><span class="qhl qhl-r">纪律<svg viewBox="0 0 100 30"><ellipse cx="50" cy="15" rx="49" ry="13" stroke-dasharray="800" stroke-dashoffset="800"/></svg></span> · <span class="qhl qhl-b">原则<svg viewBox="0 0 100 30"><ellipse cx="50" cy="15" rx="49" ry="13" stroke-dasharray="800" stroke-dashoffset="800"/></svg></span></div>' },
+    { id:'E109', name:'关键词放大', syntax:'核心词放大 150% · 突显', type:'pop',
+      html:'<div data-pop>不确定时代靠<span class="bigk">纪律</span>撑住</div>' },
+    { id:'E110', name:'星号', syntax:'★ 前置 · 要点标记', type:'pop',
+      html:'<div data-pop><span class="star">不漂移</span> · <span class="star">长期主义</span></div>' },
+    { id:'E111', name:'旁注气泡', syntax:'词旁小气泡 · 注解补充', type:'pop',
+      html:'<div data-pop>最可靠的是<span class="note">纪律<b>不是预测</b></span></div>' },
+  ]},
+  { key:'E2', title:'E2 文字出现', items:[
+    { id:'E201', name:'逐字打字', syntax:'s1 标题专用 · 110ms/字', type:'typewriter',
+      html:'<div class="big-t"><span data-type></span></div>',
+      text:'不确定时代，靠什么决策？' },
+    { id:'E202', name:'上移淡入弹出', syntax:'元素通用 pop · 可调位移/缩放/时长/旋转', type:'pop', stagger:320,
+      html:'<div class="pt-row" data-pop><span class="pt-num">1</span>焦虑等待</div>'
+         +'<div class="pt-row" data-pop><span class="pt-num">2</span>凭直觉拍板</div>'
+         +'<div class="pt-row" data-pop><span class="pt-num">3</span>等不到答案</div>' },
+    { id:'E203', name:'手绘描边', syntax:'下划线 / 椭圆描边动画', type:'draw',
+      html:'<div class="ul-wrap" data-pop><span class="big-t">手绘下划线</span><svg class="ul" viewBox="0 0 700 16"><path d="M10 12 Q 180 4 350 11 T 690 9" stroke-dasharray="800" stroke-dashoffset="800"/></svg></div>' },
+    { id:'E204', name:'逐词弹出', syntax:'按口播节拍逐个词蹦出', type:'pop', stagger:260,
+      html:'<div style="font-size:26px;font-weight:bold;line-height:1.5"><span data-pop>不确定性</span><span data-pop>已成</span><span data-pop>常态</span></div>' },
+    { id:'E205', name:'弹跳落地', syntax:'词落下弹一下再停 · 金句/核心词', type:'pop', anim:'anim-drop',
+      html:'<div data-pop style="font-size:27px;font-weight:bold">靠<span class="cur">纪律</span>撑住不确定</div>' },
+    { id:'E206', name:'覆盖改写', syntax:'旧词删除线划掉 + 新词弹出 · 旧→新叙事', type:'pop', stagger:650,
+      html:'<div data-pop>旧思路：靠<span class="del">预测</span>算准未来</div>'
+         +'<div data-pop style="color:#B87214;font-weight:bold;font-size:25px">新思路：靠<span class="b">纪律</span>守住不漂移</div>' },
+    { id:'E207', name:'放大进入', syntax:'词从缩小状态放大弹出 · 核心词强调', type:'pop', anim:'anim-zoom',
+      html:'<div data-pop style="font-size:30px;font-weight:bold;color:#B87214">纪律</div>' },
+  ]},
+  { key:'E3', title:'E3 对话框 / 容器', items:[
+    { id:'E301', name:'对话气泡', syntax:'人物屏 quote · 带尾巴手绘气泡', type:'pop',
+      html:'<div class="bubble" data-pop><div class="say">塔勒布说</div>最可靠的是「纪律」，不是预测</div>' },
+    { id:'E302', name:'展开条', syntax:'人物屏 exp · 左竖条承接展开', type:'pop',
+      html:'<div class="exp" data-pop>守住原则不漂移 · 选择经时间检验的事</div>' },
+    { id:'E303', name:'编号贴纸', syntax:'痛点 / 行动条编号', type:'pop', stagger:250,
+      html:'<div class="pt-row" data-pop><span class="pt-num">1</span>第一件事</div>'
+         +'<div class="pt-row" data-pop><span class="pt-num">2</span>第二件事</div>' },
+    { id:'E304', name:'思维云', syntax:'人物屏旁白 · 云朵形虚线边 = 思考/心里话', type:'pop',
+      html:'<div class="cloud" data-pop>等等，好像有更好的办法…</div>' },
+    { id:'E305', name:'气泡变体', syntax:'尾巴换位置 · 头像在上时尾巴朝上', type:'pop',
+      html:'<div class="bubble-t" data-pop>不确定时代，靠什么决策？</div>' },
+    { id:'E306', name:'便签纸', syntax:'行动 / 提醒 · 黄纸 + 顶部胶带 + 微旋转', type:'pop',
+      html:'<div class="note-paper" data-pop><span class="b">本月行动</span>：挑一件长期值得坚持的事</div>' },
+    { id:'E307', name:'印章', syntax:'重点 / 强调 · 红圆章啪一下盖上去', type:'pop',
+      html:'<span class="stamp" data-pop>重点</span>' },
+    { id:'E308', name:'漫画格', syntax:'情绪特写 · 白底粗黑框 + 大头像 + 表情词', type:'pop',
+      html:'<div class="panel" data-pop><svg viewBox="0 0 240 240" style="width:88px;height:88px;flex-shrink:0">' + AVATARS.taleb + '</svg><span class="emote">嗯？</span></div>' },
+  ]},
+  { key:'E4', title:'E4 图形 / 装饰', items:[
+    { id:'E401', name:'手绘灯泡', syntax:'s1 顶部 logo 图形', type:'pop',
+      html:'<div class="svg-box" data-pop><svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">'
+        +'<g transform="rotate(-3 130 130)">'
+        +'<g stroke="#FDBA3E" stroke-width="9" stroke-linecap="round"><line x1="130" y1="18" x2="130" y2="42"/><line x1="192" y1="48" x2="174" y2="66"/><line x1="222" y1="110" x2="198" y2="114"/><line x1="192" y1="172" x2="174" y2="154"/><line x1="130" y1="222" x2="130" y2="198"/><line x1="68" y1="172" x2="86" y2="154"/><line x1="38" y1="110" x2="62" y2="114"/><line x1="68" y1="48" x2="86" y2="66"/></g>'
+        +'<path d="M82 108 C82 62 108 50 130 50 C152 50 178 62 178 108 C178 130 167 140 163 156 L97 156 C93 140 82 130 82 108 Z" fill="#FEF1C4" stroke="#2b2b2b" stroke-width="6" stroke-linejoin="round"/>'
+        +'<path d="M100 76 Q 110 62 128 60" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>'
+        +'<g stroke="#2b2b2b" stroke-width="5" stroke-linecap="round" fill="none"><path d="M120 118 L120 142"/><path d="M140 118 L140 142"/><path d="M120 148 Q 130 156 140 148"/></g>'
+        +'<rect x="97" y="156" width="66" height="18" fill="#B87214" stroke="#2b2b2b" stroke-width="6"/>'
+        +'<path d="M99 174 L161 174 L164 196 L96 196 Z" fill="#FDBA3E" stroke="#2b2b2b" stroke-width="6" stroke-linejoin="round"/>'
+        +'<line x1="103" y1="185" x2="157" y2="185" stroke="#B87214" stroke-width="5"/></g></svg></div>' },
+    { id:'E402', name:'手绘小人', syntax:'s5 行动 hero 图形', type:'pop',
+      html:'<div class="svg-box" data-pop><svg viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg">'
+        +'<rect x="55" y="11" width="130" height="88" rx="10" fill="#fff" stroke="#FDBA3E" stroke-width="9"/>'
+        +'<line x1="75" y1="38" x2="165" y2="38" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/>'
+        +'<line x1="77" y1="58" x2="163" y2="58" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/>'
+        +'<path d="M 96 202 Q 68 150 66 100" fill="none" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round"/>'
+        +'<path d="M 144 202 Q 172 150 174 100" fill="none" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round"/>'
+        +'<circle cx="68" cy="98" r="8" fill="#2b2b2b"/><circle cx="172" cy="98" r="8" fill="#2b2b2b"/>'
+        +'<circle cx="120" cy="150" r="40" fill="#fff" stroke="#2b2b2b" stroke-width="7"/>'
+        +'<path d="M 108 162 Q 120 173 132 162" fill="none" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/>'
+        +'<path d="M 92 195 L 90 234 L 150 234 L 148 195 Q 120 188 92 195 Z" fill="#fff" stroke="#2b2b2b" stroke-width="7" stroke-linejoin="round"/></svg></div>' },
+    { id:'E403', name:'手绘下划线', syntax:'s1 标题底部波浪线 · 描边动画', type:'draw',
+      html:'<div class="ul-wrap" data-pop><span class="big-t">决策逻辑</span><svg class="ul" viewBox="0 0 700 16"><path d="M10 12 Q 180 4 350 11 T 690 9" stroke-dasharray="800" stroke-dashoffset="800"/></svg></div>' },
+    { id:'E404', name:'贴纸旋转阴影', syntax:'顶栏 / 编号通用 · 不规则圆角+投影+微旋转', type:'pop',
+      html:'<div class="sticker-el" data-pop>他们怎么想，我们做什么</div>' },
+    { id:'E405', name:'手绘箭头', syntax:'指向 / 推进 / 重点标注 · 大（墨）/ 弯（橙）/ 小（红）', type:'draw',
+      html:'<div data-pop style="display:flex;gap:16px;align-items:center">'
+         +'<svg viewBox="0 0 100 60" style="width:76px;height:46px"><path d="M10 30 H76 M66 14 L86 30 L66 46" fill="none" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="800" stroke-dashoffset="800"/></svg>'
+         +'<svg viewBox="0 0 100 90" style="width:56px;height:50px"><path d="M18 76 C26 28 62 14 88 30 M78 16 L90 32 L70 38" fill="none" stroke="#B87214" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="800" stroke-dashoffset="800"/></svg>'
+         +'<svg viewBox="0 0 80 44" style="width:52px;height:28px"><path d="M10 22 H56 M48 10 L64 22 L48 34" fill="none" stroke="#E05B4D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="800" stroke-dashoffset="800"/></svg></div>' },
+    { id:'E406', name:'大问号', syntax:'钩子屏质疑 · 疑问强调', type:'draw',
+      html:'<div data-pop><svg viewBox="0 0 200 200" style="width:104px;height:104px"><path d="M108 46 A50 50 0 0 1 106 142 L106 164 M106 186 A8 8 0 1 0 106 202" fill="none" stroke="#B87214" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="800" stroke-dashoffset="800"/></svg></div>' },
+    { id:'E407', name:'对勾', syntax:'行动 / 正确标记 · 绿色', type:'draw',
+      html:'<div data-pop><svg viewBox="0 0 200 160" style="width:130px;height:104px"><path d="M35 90 L75 130 L165 35" fill="none" stroke="#5FB868" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="800" stroke-dashoffset="800"/></svg></div>' },
+    { id:'E408', name:'叉', syntax:'否定标记 · 配 E105 删除线', type:'draw',
+      html:'<div data-pop><svg viewBox="0 0 200 160" style="width:130px;height:104px"><path d="M35 35 L165 125 M165 35 L35 125" fill="none" stroke="#E05B4D" stroke-width="14" stroke-linecap="round" stroke-dasharray="800" stroke-dashoffset="800"/></svg></div>' },
+    { id:'E409', name:'机器人头', syntax:'AI 符号 · 手绘机械头（橙/墨）', type:'draw',
+      html:'<div data-pop><svg viewBox="0 0 200 200" style="width:130px;height:130px">'
+        +'<path d="M40 172 V78 C40 40 160 40 160 78 V172" fill="none" stroke="#B87214" stroke-width="10" stroke-linecap="round" stroke-dasharray="800" stroke-dashoffset="800"/>'
+        +'<path d="M72 46 L62 24 M128 46 L138 24" fill="none" stroke="#2b2b2b" stroke-width="8" stroke-linecap="round" stroke-dasharray="800" stroke-dashoffset="800"/>'
+        +'<ellipse cx="50" cy="22" rx="6" ry="6" fill="#2b2b2b" stroke="none"/>'
+        +'<ellipse cx="150" cy="22" rx="6" ry="6" fill="#2b2b2b" stroke="none"/>'
+        +'<ellipse cx="80" cy="96" rx="16" ry="16" fill="none" stroke="#2b2b2b" stroke-width="9" stroke-dasharray="800" stroke-dashoffset="800"/>'
+        +'<ellipse cx="120" cy="96" rx="16" ry="16" fill="none" stroke="#2b2b2b" stroke-width="9" stroke-dasharray="800" stroke-dashoffset="800"/>'
+        +'<path d="M72 134 Q100 152 128 134" fill="none" stroke="#2b2b2b" stroke-width="9" stroke-linecap="round" stroke-dasharray="800" stroke-dashoffset="800"/></svg></div>' },
+    { id:'E410', name:'神经网络', syntax:'AI 思维 / 算法 · 分层节点连线', type:'draw',
+      html:'<div data-pop><svg viewBox="0 0 200 180" style="width:140px;height:126px">'
+        +'<path d="M100 30 L60 90 M100 30 L140 90 M100 30 L100 90 M60 90 L40 150 M60 90 L100 150 M140 90 L160 150 M140 90 L100 150 M100 90 L100 150" fill="none" stroke="#2b2b2b" stroke-width="5" stroke-linecap="round" opacity=".5" stroke-dasharray="800" stroke-dashoffset="800"/>'
+        +'<ellipse cx="100" cy="30" rx="16" ry="16" fill="#FDBA3E" stroke="#2b2b2b" stroke-width="6" stroke-dasharray="800" stroke-dashoffset="800"/>'
+        +'<ellipse cx="60" cy="90" rx="14" ry="14" fill="#fff" stroke="#2b2b2b" stroke-width="6" stroke-dasharray="800" stroke-dashoffset="800"/>'
+        +'<ellipse cx="100" cy="90" rx="14" ry="14" fill="#fff" stroke="#2b2b2b" stroke-width="6" stroke-dasharray="800" stroke-dashoffset="800"/>'
+        +'<ellipse cx="140" cy="90" rx="14" ry="14" fill="#fff" stroke="#2b2b2b" stroke-width="6" stroke-dasharray="800" stroke-dashoffset="800"/>'
+        +'<ellipse cx="40" cy="150" rx="13" ry="13" fill="#FDBA3E" stroke="#2b2b2b" stroke-width="6" stroke-dasharray="800" stroke-dashoffset="800"/>'
+        +'<ellipse cx="100" cy="150" rx="13" ry="13" fill="#B87214" stroke="#2b2b2b" stroke-width="6" stroke-dasharray="800" stroke-dashoffset="800"/>'
+        +'<ellipse cx="160" cy="150" rx="13" ry="13" fill="#FDBA3E" stroke="#2b2b2b" stroke-width="6" stroke-dasharray="800" stroke-dashoffset="800"/></svg></div>' },
+    { id:'E411', name:'四角星火花', syntax:'AI 灵感 / 生成 · ✦ 星火花（可做大面积氛围装饰）', type:'draw',
+      html:'<div data-pop><svg viewBox="0 0 200 200" style="width:120px;height:120px">'
+        +'<path d="M100 16 L112 88 L184 100 L112 112 L100 184 L88 112 L16 100 L88 88 Z" fill="#FDBA3E" stroke="#2b2b2b" stroke-width="8" stroke-linejoin="round" stroke-dasharray="800" stroke-dashoffset="800"/>'
+        +'<ellipse cx="46" cy="52" rx="6" ry="6" fill="#B87214" stroke="none"/>'
+        +'<ellipse cx="154" cy="148" rx="6" ry="6" fill="#B87214" stroke="none"/>'
+        +'<ellipse cx="152" cy="46" rx="4" ry="4" fill="#B87214" stroke="none"/></svg></div>' },
+  ]},
+  { key:'E5', title:'E5 屏级布局', items:[
+    { id:'E501', name:'标题屏', syntax:'s1 · 灯泡+大标题+下划线', type:'pop', stagger:260,
+      html:'<div data-pop><span class="big-t">不确定时代，<br><span class="cur">靠什么决策？</span></span></div>' },
+    { id:'E502', name:'痛点屏', syntax:'s2 · 引导句+编号点+过渡气泡（新钩子结构已并入 s1）', type:'pop', stagger:280,
+      html:'<div style="font-size:20px;color:#B87214;font-weight:bold" data-pop>不确定性，已成常态</div>'
+         +'<div class="pt-row" data-pop><span class="pt-num">1</span>焦虑等待</div>'
+         +'<div class="bubble" data-pop>看看他们怎么说？</div>' },
+    { id:'E503', name:'人物屏', syntax:'s3/s4 · 头像+名字+气泡+exp', type:'pop', stagger:300,
+      html:'<div class="bubble" data-pop><div class="say">塔勒布说</div>靠「纪律」，不是预测</div>'
+         +'<div class="exp" data-pop>守住原则不漂移</div>' },
+    { id:'E504', name:'行动屏', syntax:'s5 · 标题+编号行动+foot', type:'pop', stagger:280,
+      html:'<div class="big-t" style="font-size:32px" data-pop>我们做<span class="cur">什么</span>？</div>'
+         +'<div class="pt-row" data-pop><span class="pt-num">1</span>选一件事，一个月别停</div>'
+         +'<div class="pt-row" data-pop><span class="pt-num">2</span>决定先写下标准</div>'
+         +'<div style="font-size:18px;color:#B87214;font-weight:bold" data-pop>可截图收藏 · 照着做</div>' },
+    { id:'E505', name:'收尾屏', syntax:'s6 · 椭圆描边 quote + 下期见', type:'pop', stagger:300,
+      html:'<span class="big-t" style="font-size:36px" data-pop>会学习 · 敢担责 · <span class="cur">有热爱</span></span>'
+         +'<div style="font-size:22px;font-weight:bold" data-pop>他们怎么想，我们做什么 · 下期见</div>' },
+  ]},
+  { key:'E6', title:'E6 人物头像', collapsed:true, items:[
+    { id:'E601', name:'塔勒布', syntax:'素材/avatars/nassim-nicholas-taleb.svg', type:'pop',
+      html:'<svg viewBox="0 0 240 240" data-pop style="width:130px;height:130px;background:#fff;border:3px solid #2b2b2b;border-radius:18px 6px 20px 8px;box-shadow:4px 5px 0 rgba(43,43,43,.10)">' + AVATARS.taleb + '</svg>'
+         +'<div style="font-size:15px;color:#888" data-pop>nassim-nicholas-taleb.svg</div>' },
+    { id:'E602', name:'巴菲特', syntax:'素材/avatars/warren-buffett.svg', type:'pop',
+      html:'<svg viewBox="0 0 240 240" data-pop style="width:130px;height:130px;background:#fff;border:3px solid #2b2b2b;border-radius:18px 6px 20px 8px;box-shadow:4px 5px 0 rgba(43,43,43,.10)">' + AVATARS.buffett + '</svg>'
+         +'<div style="font-size:15px;color:#888" data-pop>warren-buffett.svg</div>' },
+    { id:'E603', name:'李开复', syntax:'素材/avatars/kai-fu-lee.svg', type:'pop',
+      html:'<svg viewBox="0 0 240 240" data-pop style="width:130px;height:130px;background:#fff;border:3px solid #2b2b2b;border-radius:18px 6px 20px 8px;box-shadow:4px 5px 0 rgba(43,43,43,.10)">' + AVATARS.lee + '</svg>'
+         +'<div style="font-size:15px;color:#888" data-pop>kai-fu-lee.svg</div>' },
+    { id:'E604', name:'奥特曼', syntax:'素材/avatars/sam-altman.svg', type:'pop',
+      html:'<svg viewBox="0 0 240 240" data-pop style="width:130px;height:130px;background:#fff;border:3px solid #2b2b2b;border-radius:18px 6px 20px 8px;box-shadow:4px 5px 0 rgba(43,43,43,.10)">' + AVATARS.altman + '</svg>'
+         +'<div style="font-size:15px;color:#888" data-pop>sam-altman.svg</div>' },
+    { id:'E605', name:'默认头像', syntax:'素材/avatars/default.svg', type:'pop',
+      html:'<svg viewBox="0 0 240 240" data-pop style="width:130px;height:130px;background:#fff;border:3px solid #2b2b2b;border-radius:18px 6px 20px 8px;box-shadow:4px 5px 0 rgba(43,43,43,.10)">' + AVATARS.default + '</svg>'
+         +'<div style="font-size:15px;color:#888" data-pop>default.svg</div>' },
+  ]},
+];
+
+/* ===== 渲染 ===== */
+const app = document.getElementById('app');
+CATS.forEach(cat => {
+  const h = document.createElement('h2');
+  h.className = 'cat script'; h.textContent = cat.title;
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  cat.items.forEach(it => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      '<div class="pv"><span class="id-badge">' + it.id + '</span><div class="pv-inner"></div></div>'
+      + '<div class="meta"><div class="name script">' + it.name + '</div>'
+      + '<div class="syntax">' + it.syntax + '</div></div>';
+    card.querySelector('.pv').addEventListener('click', () => play(card.querySelector('.pv-inner'), it));
+    grid.appendChild(card);
+    renderStatic(card.querySelector('.pv-inner'), it); // 首次静态展示
+  });
+  h.addEventListener('click', () => {
+    const isOpen = grid.style.display !== 'none';
+    grid.style.display = isOpen ? 'none' : '';
+    h.classList.toggle('closed', isOpen);
+  });
+  app.appendChild(h);
+  app.appendChild(grid);
+  if (cat.collapsed) { grid.style.display = 'none'; h.classList.add('closed'); }
+});
+
+/* ===== 渲染与播放 ===== */
+function renderStatic(box, it) {
+  box.innerHTML = it.html;
+  if (it.type === 'typewriter') {
+    box.querySelector('[data-type]').textContent = it.text;
+  } else {
+    box.querySelectorAll('svg').forEach(s => s.classList.add('done'));
+  }
+}
+function play(box, it) {
+  box.innerHTML = it.html;
+  if (it.type === 'typewriter') {
+    const el = box.querySelector('[data-type]');
+    el.textContent = '';
+    let i = 0;
+    const timer = setInterval(() => {
+      el.textContent += it.text[i++];
+      if (i >= it.text.length) clearInterval(timer);
+    }, 110);
+  } else {
+    box.querySelectorAll('[data-pop]').forEach((n, i) => {
+      n.classList.add(it.anim || 'anim-pop');
+      n.style.animationDelay = (i * (it.stagger || 250)) + 'ms';
+    });
+    box.querySelectorAll('svg').forEach(s => s.classList.add('anim-draw'));
+  }
+}
+</script>
+</body>
+</html>

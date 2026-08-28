@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <!-- 萨尔·可汗：孟加拉裔深肤色、黑短发、黑框眼镜、短胡须 -->
+  <path d="M58 240 C58 196 88 176 120 176 C152 176 182 196 182 240 Z" fill="#3A5A78" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M104 176 L114 206 L126 176" fill="#1F4E79" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="120" cy="112" rx="52" ry="56" fill="#C8896A" stroke="#2b2b2b" stroke-width="5"/>
+  <path d="M66 104 C64 54 86 40 120 40 C154 40 176 54 174 104 C168 58 152 48 120 48 C88 48 72 58 66 104 Z" fill="#2b2b2b"/>
+  <path d="M88 66 C84 80 72 84 60 82" fill="none" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round"/>
+  <path d="M68 74 L62 88" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round"/>
+  <!-- 眉毛 -->
+  <path d="M80 88 Q94 82 108 88" stroke="#2b2b2b" stroke-width="4" fill="none"/>
+  <path d="M132 88 Q146 82 160 88" stroke="#2b2b2b" stroke-width="4" fill="none"/>
+  <!-- 黑框眼镜 -->
+  <rect x="74" y="96" width="40" height="32" rx="8" fill="none" stroke="#2b2b2b" stroke-width="5"/>
+  <rect x="126" y="96" width="40" height="32" rx="8" fill="none" stroke="#2b2b2b" stroke-width="5"/>
+  <line x1="114" y1="110" x2="126" y2="110" stroke="#2b2b2b" stroke-width="4"/>
+  <line x1="74" y1="100" x2="66" y2="96" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round"/>
+  <line x1="166" y1="100" x2="174" y2="96" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round"/>
+  <!-- 眼镜内瞳孔 -->
+  <circle cx="94" cy="112" r="5" fill="#2b2b2b"/>
+  <circle cx="146" cy="112" r="5" fill="#2b2b2b"/>
+  <!-- 鼻子 -->
+  <path d="M116 118 C118 128 116 132 124 132" stroke="#2b2b2b" stroke-width="4" fill="none"/>
+  <!-- 嘴 -->
+  <path d="M110 142 Q120 150 131 141" stroke="#2b2b2b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- 短胡须（下巴与上唇） -->
+  <path d="M96 128 C88 142 96 156 120 158 C144 156 152 142 144 128" fill="none" stroke="#2b2b2b" stroke-width="5" stroke-linecap="round"/>
+  <path d="M108 138 Q120 140 132 139" stroke="#2b2b2b" stroke-width="4" fill="none"/>
+</svg>

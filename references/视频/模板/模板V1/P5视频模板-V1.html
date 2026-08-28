@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>P5 收尾屏模板-V1 · 他们怎么想，我们做什么</title>
+<!-- P5 骨架：仿 白板手绘视频模板-v1.html s6 结尾
+     quote=E001 快乐体 + 整句椭圆描边(E104 手绘动画) · sig=E002 黄油体 微旋转 -->
+<link rel="stylesheet" href="../../素材/fonts/zcool-kuaile/index.css">
+<link rel="stylesheet" href="../../素材/fonts/zcool-qingke-huangyou/index.css">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    width:1080px; height:1920px; overflow:hidden;
+    font-family:"楷体","KaiTi","Microsoft YaHei",serif;
+    color:#2b2b2b; background-color:#FBF8F1;
+    background-image:
+      linear-gradient(rgba(43,43,43,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43,43,43,.05) 1px, transparent 1px);
+    background-size:28px 28px;
+    padding:44px 88px 40px;
+    display:flex; flex-direction:column;
+  }
+  .script { font-family:'ZCOOL KuaiLe',"楷体","KaiTi",serif; }
+  .tag    { font-family:'ZCOOL QingKe HuangYou',"楷体","KaiTi",serif; }
+
+  /* ===== 固定顶栏 ===== */
+  .topbar { display:flex; align-items:center; gap:26px; flex-shrink:0; margin-top:56px; }
+  .sticker {
+    width:120px; height:120px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sticker img { width:120px; height:120px; object-fit:contain; }
+  .brand-name { font-size:38px; font-weight:bold; letter-spacing:1px; }
+  .brand-sub { margin-top:5px; font-size:28px; color:#B87214; font-weight:bold; }
+
+  /* ===== P5 舞台 ===== */
+  .stage { flex:1; position:relative; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; padding-top:470px; }
+  .close-block { position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; }
+
+  /* 品牌句 E001 快乐体 + 整句椭圆描边 E104（手绘动画） */
+  .brandq { position:relative; display:inline-block; font-size:78px; font-weight:bold; line-height:1.5; color:#2b2b2b; }
+  .brandq .cur { color:#B87214; }
+  .brandq svg { position:absolute; left:-20px; right:-20px; top:-22px; bottom:-18px; width:calc(100% + 40px); height:calc(100% + 40px); }
+  .brandq ellipse { stroke:#FDBA3E; stroke-width:9; fill:none; stroke-linecap:round; stroke-dasharray:1200; stroke-dashoffset:1200; }
+
+  /* 下期见 E002 黄油体 微旋转 */
+  .sig { margin-top:70px; font-size:48px; font-weight:bold; color:#2b2b2b; transform:rotate(-2deg); }
+  .sig .cur { color:#B87214; }
+
+  /* ===== 动画 ===== */
+  .anim-pop  { animation:pop  .5s ease both; }
+  @keyframes pop { from { opacity:0; transform:translateY(30px) scale(.95); } to { opacity:1; transform:none; } }
+  #qEllipse.anim-draw { animation:draw 1s ease forwards; }
+  @keyframes draw { from { stroke-dashoffset:1200; } to { stroke-dashoffset:0; } }
+</style>
+</head>
+<body>
+  <!-- 固定顶栏 -->
+  <div class="topbar">
+    <div class="sticker"><img src="../../素材/图片拟人化与动画生成.png" alt="logo"></div>
+    <div>
+      <div class="brand-name script" id="brandName"></div>
+      <div class="brand-sub tag" id="brandSub"></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="close-block">
+      <div class="brandq script" id="quote">
+        <svg preserveAspectRatio="none"><ellipse id="qEllipse" cx="50%" cy="50%" rx="49%" ry="49%"/></svg>
+      </div>
+      <div class="sig tag" id="sig"></div>
+    </div>
+  </div>
+
+<script src="../../规范/视频结构步骤3.js"></script>
+<script src="../p-anim.js"></script>
+<script>
+  /* P5 由 视频结构步骤3.js 驱动（screen=p5）；at 换算为相对屏开始
+     quote/sig 用 *词* 标记 → 橙字强调(.cur) */
+  const S = window.COPY.screens.find(s => s.screen === 'p5');
+  const rel = a => a - S.at;
+
+  const $ = id => document.getElementById(id);
+
+  /* *词* → 橙字强调 .cur */
+  function rich(text, cls) {
+    const parts = text.split('*');
+    let html = '';
+    for (let i = 0; i < parts.length; i++)
+      html += i % 2 === 1 ? `<span class="${cls}">${parts[i]}</span>` : parts[i];
+    return html;
+  }
+
+  /* 动画计划：id / 动画类 / 相对屏 delay（reset 预览 CSS 动画 与 __setTime 视频 JS 驱动共用） */
+  const PLAN = [
+    ['quote', 'anim-pop', rel(S.quote.at)],
+    ['qEllipse', 'anim-draw', 700],
+    ['sig', 'anim-pop', rel(S.sig.at)]
+  ];
+
+  function reset() {
+    $('brandName').textContent = window.COPY.brandName;
+    $('brandSub').textContent = window.COPY.brandSub;
+    const q = $('quote');
+    const svg = q.querySelector('svg');
+    q.innerHTML = rich(S.quote.text, 'cur');
+    q.appendChild(svg);
+    $('sig').innerHTML = rich(S.sig.text, 'cur');
+
+    PLAN.forEach(([id, cls, delay]) => {
+      const el = $(id);
+      if (!el) return;
+      el.classList.remove('anim-pop', 'anim-draw');
+      void el.offsetWidth;  // 强制回流，重触发 CSS 动画
+      el.style.animationDelay = delay + 'ms';
+      el.classList.add(cls);
+    });
+  }
+
+  reset();
+
+  /* 视频模式：render_frames 逐帧驱动。dt=相对屏开始；pop/draw 用 JS 复刻 CSS 动画
+     （P5 pop 为 500ms/30px/.95，draw 为 1000ms/1200，与 P2/P3 参数不同）。 */
+  window.__setTime = function (rt) {
+    const dt = rt - S.at;
+    PLAN.forEach(([id, cls, delay]) => {
+      const el = $(id);
+      if (!el) return;
+      el.classList.remove('anim-pop', 'anim-drop', 'anim-draw', 'anim-stamp');
+      if (cls === 'anim-pop') PA.pop(el, dt, delay, 500, { fromY: 30, fromScale: .95 });
+      else if (cls === 'anim-draw') PA.draw(el, dt, delay, 1000, 1200);
+    });
+  };
+</script>
+</body>
+</html>

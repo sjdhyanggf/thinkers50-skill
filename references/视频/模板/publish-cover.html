@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>视频封面 · 独立海报（问题 + 人物观点）</title>
+<link rel="stylesheet" href="../素材/fonts/zcool-kuaile/index.css">
+<link rel="stylesheet" href="../素材/fonts/zcool-qingke-huangyou/index.css">
+<link rel="stylesheet" href="../素材/fonts/long-cang/index.css">
+<link rel="stylesheet" href="../素材/fonts/zcool-xiaowei/index.css">
+<style>
+  /* ===== 基础：米黄纸纹 + 暖墨色 + 柔和基调 ===== */
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'ZCOOL KuaiLe',"楷体","KaiTi","Microsoft YaHei",serif;
+    color:#2b2b2b; overflow:hidden;
+    background-color:#FBF8F1;
+    background-image:
+      linear-gradient(rgba(43,43,43,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43,43,43,.045) 1px, transparent 1px);
+    background-size:28px 28px;
+  }
+  body[data-format="9-16"] { width:1080px; height:1920px; }
+  body[data-format="3-4"]  { width:1080px; height:1440px; }
+  body[data-format="16-9"] { width:1920px; height:1080px; }
+  body[data-format="4-3"]  { width:1440px; height:1080px; }
+  body[data-format="1-1"]  { width:1080px; height:1080px; }
+
+  /* ===== 强调色（固定黄色，封面不用蓝/红/绿换色） ===== */
+  body { --hl:#FDBA3E; --ink:#B87214; --soft:rgba(253,186,62,.16); }
+
+  /* ===== 画幅变量 ===== */
+  body[data-format="9-16"] { --title:100px; --quote:46px; --avatar:250px; --cardw:380px; --gap:40px; --pad:64px; --vpad:56px; }
+  body[data-format="3-4"]  { --title:92px;  --quote:42px; --avatar:215px; --cardw:340px; --gap:32px; --pad:56px; --vpad:44px; }
+  body[data-format="16-9"] { --title:74px;  --quote:31px; --avatar:200px; --cardw:460px; --gap:26px; --pad:72px; --vpad:40px; }
+  body[data-format="4-3"]  { --title:80px;  --quote:34px; --avatar:200px; --cardw:440px; --gap:26px; --pad:60px; --vpad:40px; }
+  body[data-format="1-1"]  { --title:74px;  --quote:33px; --avatar:190px; --cardw:330px; --gap:24px; --pad:48px; --vpad:36px; }
+
+  .page { width:100%; height:100%; display:flex; flex-direction:column; position:relative; }
+
+  /* ===== 装饰（已精简为问题区左侧五角星，游离装饰不启用） ===== */
+  .deco { position:absolute; inset:0; pointer-events:none; z-index:5; }
+
+  /* ===== 顶栏（固定层） ===== */
+  .topbar { display:flex; align-items:center; gap:26px; flex-shrink:0; padding:var(--vpad) var(--pad) 0; }
+  .sticker {
+    width:248px; height:248px; flex-shrink:0;
+    border-radius:50%; overflow:hidden;
+    border:4px solid #fff; box-shadow:0 10px 24px rgba(43,43,43,.20);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sticker img { width:100%; height:100%; object-fit:cover; display:block; }
+  .brand-name { font-size:38px; font-weight:bold; letter-spacing:1px; }
+  .brand-sub { margin-top:6px; font-size:27px; color:#B87214; font-weight:bold; }
+
+  /* ===== 主区（问题区 + 人物区） ===== */
+  .main { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:0; padding:0 var(--pad) calc(var(--vpad) + 16px); gap: calc(var(--vpad) * 2.4); }
+
+  /* ===== 问题区：大标题 黑/橙 + 波浪下划线（左侧挂五角星，不挡 logo） ===== */
+  .problem { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; width:100%; }
+  .p-star { position:absolute; right:calc(100% + 30px); top:50%; transform:translateY(-50%); width:120px; }
+  .p-star svg { width:100%; height:auto; }
+  .big-title {
+    position:relative; display:inline-block; max-width:100%; word-break:break-word;
+    font-size:var(--title); font-weight:bold; line-height:1.32;
+    font-family:'ZCOOL QingKe HuangYou',"楷体",serif;
+    color:#2b2b2b; letter-spacing:2px;
+  }
+  .big-title .tail { color:#B87214; }
+  .ul { position:absolute; left:-2%; right:-2%; bottom:-20px; height:15px; }
+  .ul path { stroke:#FDBA3E; stroke-width:12; stroke-linecap:round; fill:none; }
+
+  /* ===== 人物区：头像贴纸探出 + 容器卡 + 名字 ===== */
+  .people { display:flex; align-items:flex-end; justify-content:center; gap:var(--gap); flex-shrink:0; }
+  .person { display:flex; align-items:flex-start; gap:26px; }
+  .p-avatar {
+    width:var(--avatar); height:var(--avatar); flex-shrink:0;
+    background:#fff; border:5px solid #2b2b2b; padding:12px;
+    border-radius: 55% 45% 52% 48% / 46% 56% 44% 54%;
+    box-shadow: 0 3px 0 rgba(43,43,43,.08), 6px 7px 0 rgba(43,43,43,.09);
+    transform: rotate(-2deg);
+  }
+  .p-avatar svg { width:100%; height:100%; }
+  .p-id { display:flex; flex-direction:column; align-items:center; gap:16px; flex-shrink:0; }
+  .p-right { display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
+
+  /* 容器卡（5 维变体：容器，data-el 选择） */
+  .p-card { font-size:var(--quote); font-weight:bold; line-height:1.5; max-width:var(--cardw); position:relative; }
+  .p-card .p-quote { position:relative; }
+  .p-card.bubble { background:#fff; border:4px solid #2b2b2b; border-radius:255px 15px 225px 15px / 15px 225px 15px 255px; padding:22px 28px; }
+  .p-card.bubble::before { content:''; position:absolute; left:-26px; top:36px; border-top:13px solid transparent; border-bottom:13px solid transparent; border-right:26px solid #2b2b2b; }
+  .p-card.bubble-t { background:#fff; border:4px solid #2b2b2b; border-radius:255px 15px 225px 15px / 15px 225px 15px 255px; padding:22px 28px; }
+  .p-card.bubble-t::before { content:''; position:absolute; top:-20px; left:44px; border-left:13px solid transparent; border-right:13px solid transparent; border-bottom:20px solid #2b2b2b; }
+  .p-card.cloud { background:#FEF9EE; border:4px solid #B87214; border-radius:62% 55% 60% 55% / 55% 62% 55% 60%; padding:22px 30px; }
+  .p-card.cloud::after { content:''; position:absolute; left:44px; bottom:-17px; border-left:14px solid transparent; border-right:14px solid transparent; border-top:17px solid #B87214; }
+  .p-card.note { background:#FFF3C4; padding:22px 28px; transform:rotate(-2.5deg); box-shadow:0 3px 0 rgba(43,43,43,.08), 5px 7px 0 rgba(43,43,43,.10); }
+  .p-card.note::before { content:''; position:absolute; top:-13px; left:50%; margin-left:-32px; width:64px; height:19px; background:var(--soft); transform:rotate(2deg); border-left:2px dashed rgba(43,43,43,.22); border-right:2px dashed rgba(43,43,43,.22); }
+  .p-card.stamp { border:5px solid var(--hl); border-radius:30px / 24px; padding:18px 26px; color:var(--ink); transform:rotate(-5deg); background:rgba(255,255,255,.35); box-shadow:inset 0 0 0 3px var(--soft), 4px 6px 0 rgba(43,43,43,.07); }
+  .p-card.panel { background:#fff; border:6px solid #2b2b2b; border-radius:18px 5px 20px 7px / 7px 20px 5px 18px; padding:22px 28px; }
+
+  /* 金句核心词：E103 荧光笔（黄底渐变 + 橙字，与视频模板 .hl 一致） */
+  .hl {
+    background: linear-gradient(transparent 55%, rgba(253,186,62,.48) 55%);
+    border-radius: 8px 3px 10px 4px / 4px 10px 3px 8px;
+    padding: 0 5px; font-weight:bold; color:#B87214;
+  }
+
+  /* 名字（只留名称，放头像下方，小号） */
+  .p-name { font-size:32px; font-weight:bold; color:#2b2b2b; }
+  body[data-format="16-9"] .p-name,
+  body[data-format="4-3"]  .p-name { font-size:28px; }
+  body[data-format="1-1"] .p-name { font-size:26px; }
+
+  /* ===== 人物区固定骨架（不再随变体换位置）：
+     竖排画幅上标题下人物、人物区上下两卡（头像左/卡右，同向整齐）；
+     左右互换（swap）由脚本在内容分配层完成，CSS 骨架不变。 */
+
+  /* ===== 竖排画幅（9-16/3-4/1-1）：人物区上下结构，两卡同向（头像左/卡右） ===== */
+  body[data-format="9-16"] .people,
+  body[data-format="3-4"] .people,
+  body[data-format="1-1"] .people {
+    flex-direction:column; align-items:center; gap:calc(var(--gap) * 1.2);
+  }
+  body[data-format="9-16"] .person[data-id="b"] .p-avatar,
+  body[data-format="3-4"] .person[data-id="b"] .p-avatar,
+  body[data-format="1-1"] .person[data-id="b"] .p-avatar { transform:rotate(-2deg); }
+  body[data-format="9-16"] .person[data-id="b"] .p-card.bubble::before,
+  body[data-format="3-4"] .person[data-id="b"] .p-card.bubble::before,
+  body[data-format="1-1"] .person[data-id="b"] .p-card.bubble::before {
+    left:-26px; right:auto;
+    border-right:26px solid #2b2b2b; border-left:none;
+  }
+
+  /* ===== 横屏 16:9/4:3：问题区在左、人物区纵排在右，内容自然宽度居中靠拢（不用 flex:1 均分） ===== */
+  body[data-format="16-9"] .main,
+  body[data-format="4-3"]  .main { flex-direction:row; align-items:center; justify-content:center; gap:64px; }
+  body[data-format="16-9"] .problem,
+  body[data-format="4-3"]  .problem { width:auto; padding-left:160px; align-items:flex-start; text-align:left; justify-content:center; }
+  body[data-format="16-9"] .problem .ul,
+  body[data-format="4-3"]  .problem .ul { left:-2%; right:auto; width:92%; }
+  body[data-format="16-9"] .people,
+  body[data-format="4-3"]  .people { flex-direction:column; align-items:flex-start; justify-content:center; gap:24px; }
+  body[data-format="16-9"] .person[data-id="b"],
+  body[data-format="4-3"]  .person[data-id="b"] { flex-direction:row; }
+  body[data-format="16-9"] .person[data-id="b"] .p-avatar,
+  body[data-format="4-3"]  .person[data-id="b"] .p-avatar { transform:rotate(-2deg); }
+  body[data-format="16-9"] .person[data-id="b"] .p-card.bubble::before,
+  body[data-format="4-3"]  .person[data-id="b"] .p-card.bubble::before {
+    left:-26px; right:auto;
+    border-left:none; border-right:26px solid #2b2b2b;
+  }
+</style>
+</head>
+<body data-format="{{FORMAT}}" data-font="{{FONT}}" data-swap="{{SWAP}}">
+  <div class="deco">{{DECO}}</div>
+  <div class="page">
+    <div class="topbar">
+      <div class="sticker"><img src="../素材/图片拟人化与动画生成.png" alt="logo"></div>
+      <div>
+        <div class="brand-name">{{BRAND_NAME}}</div>
+        <div class="brand-sub">{{BRAND_SUB}}</div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="problem">
+        <div class="big-title">
+          <span class="p-star">{{STAR}}</span>
+          <span class="head-part">{{HEAD}}</span><br><span class="tail">{{TAIL}}</span>
+          <svg class="ul" viewBox="0 0 700 16" preserveAspectRatio="none"><path d="M10 12 Q 180 4 350 11 T 690 9"/></svg>
+        </div>
+      </div>
+      <div class="people">
+        <div class="person" data-id="a">
+          <div class="p-id">
+            <div class="p-avatar">{{P1_AVATAR}}</div>
+            <div class="p-name">{{P1_NAME}}</div>
+          </div>
+          <div class="p-right">
+            <div class="p-card" data-el="{{P1_EL}}"><span class="p-quote">{{P1_QUOTE}}</span></div>
+          </div>
+        </div>
+        <div class="person" data-id="b">
+          <div class="p-id">
+            <div class="p-avatar">{{P2_AVATAR}}</div>
+            <div class="p-name">{{P2_NAME}}</div>
+          </div>
+          <div class="p-right">
+            <div class="p-card" data-el="{{P2_EL}}"><span class="p-quote">{{P2_QUOTE}}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var fmt = document.body.dataset.format;
+
+      // 大标题自适应：超长逐档缩字号，保证完整显示
+      var bt = document.querySelector('.big-title');
+      var headLen = bt.querySelector('.head-part').textContent.trim().length;
+      var tailLen = bt.querySelector('.tail').textContent.trim().length;
+      var hlen = Math.max(headLen, tailLen);
+      if (hlen >= 12) bt.style.fontSize = 'calc(var(--title) * 0.7)';
+      else if (hlen >= 10) bt.style.fontSize = 'calc(var(--title) * 0.8)';
+      else if (hlen >= 8) bt.style.fontSize = 'calc(var(--title) * 0.9)';
+
+      // 金句 *词* 高亮 + 容器 class + 字号自适应（不截断）
+      var CMAP = { E301:'bubble', E305:'bubble-t', E304:'cloud', E306:'note', E307:'stamp', E308:'panel' };
+      var QBASE = { '9-16':46, '3-4':42, '16-9':31, '4-3':34, '1-1':33 };
+      document.querySelectorAll('.person').forEach(function (p) {
+        var card = p.querySelector('.p-card');
+        var el = card.getAttribute('data-el') || 'E301';
+        card.classList.add(CMAP[el] || 'bubble');
+        var q = card.querySelector('.p-quote');
+        var raw = q.textContent;
+        q.innerHTML = raw.replace(/\*([^*]+)\*/g, '<span class="hl">$1</span>');
+        var len = raw.replace(/\*/g, '').length;
+        var qf = QBASE[fmt] || 42;
+        if (len >= 30) qf *= 0.72;
+        else if (len >= 24) qf *= 0.8;
+        else if (len >= 18) qf *= 0.9;
+        card.style.fontSize = qf + 'px';
+      });
+    })();
+  </script>
+</body>
+</html>

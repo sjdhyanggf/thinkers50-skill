@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <!-- 西蒙·斯涅克：白种人圆脸、浅棕短发、短络腮胡、深色粗框圆眼镜 -->
+  <path d="M62 240 C62 192 92 174 120 174 C148 174 178 192 178 240 Z" fill="#3A5A78" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M107 174 L116 204 L125 174" fill="#B87333" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="120" cy="110" rx="50" ry="54" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>
+  <!-- 浅棕短发（顶部略厚、鬓角到耳） -->
+  <path d="M70 98 C70 56 90 46 120 46 C150 46 170 56 170 98 C168 60 150 50 120 50 C90 50 72 60 70 98" fill="#9C7A4F"/>
+  <path d="M92 50 C96 64 106 70 118 66 C112 56 112 48 112 48" fill="#9C7A4F"/>
+  <!-- 眉毛 -->
+  <path d="M92 100 Q104 94 116 100" stroke="#5A442E" stroke-width="4" fill="none"/>
+  <path d="M124 100 Q136 94 148 100" stroke="#5A442E" stroke-width="4" fill="none"/>
+  <!-- 深色粗框圆眼镜 -->
+  <circle cx="104" cy="114" r="16" fill="rgba(255,255,255,.25)" stroke="#2b2b2b" stroke-width="5"/>
+  <circle cx="136" cy="114" r="16" fill="rgba(255,255,255,.25)" stroke="#2b2b2b" stroke-width="5"/>
+  <path d="M120 112 L120 120" stroke="#2b2b2b" stroke-width="4"/>
+  <path d="M88 114 L74 108" stroke="#2b2b2b" stroke-width="4"/>
+  <path d="M152 114 L166 108" stroke="#2b2b2b" stroke-width="4"/>
+  <!-- 眼睛 -->
+  <circle cx="104" cy="114" r="5" fill="#2b2b2b"/>
+  <circle cx="136" cy="114" r="5" fill="#2b2b2b"/>
+  <!-- 鼻子 -->
+  <path d="M121 126 C123 136 120 140 117 142" stroke="#2b2b2b" stroke-width="4" fill="none"/>
+  <!-- 嘴（微笑，络腮胡上方） -->
+  <path d="M108 140 Q120 148 132 141" stroke="#2b2b2b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- 下巴短络腮胡 -->
+  <path d="M88 148 C86 166 100 174 120 174 C140 174 154 166 152 148 C150 140 142 138 138 146 C134 154 128 156 120 154 C112 156 106 154 102 146 C98 138 90 140 88 148 Z" fill="#7A5C3E"/>
+</svg>

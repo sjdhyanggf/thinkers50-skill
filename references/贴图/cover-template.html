@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    width: 1410px; height: 600px;
+    background: #ffffff;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    display: flex; align-items: center;
+    padding: 0 90px;
+  }
+  .avatar { width: 420px; display:flex; justify-content:center; flex-shrink:0; }
+  .avatar img { border-radius:50%; object-fit:cover; display:block; }
+  .text { flex:1; padding-left: 90px; }
+  .title { color:#1a1a1a; font-size:72px; font-weight:bold; line-height:1.35; margin:0 0 24px; }
+  .line { width:120px; height:6px; background:#FDBA3E; margin-bottom:32px; }
+  .slogan { color:#444; font-size:34px; font-weight:bold; display:flex; align-items:center; }
+  .qmark { margin-left:6px; }
+  .hint { color:#555; font-size:28px; font-weight:bold; margin-top:24px; }
+  .meta { color:#999; font-size:26px; margin-top:8px; }
+</style>
+</head>
+<body>
+  <div class="avatar">
+    <img src="../视频/素材/图片拟人化与动画生成.png" width="380" height="380" alt="">
+  </div>
+  <div class="text">
+    <div class="title">{{TITLE}}</div>
+    <div class="line"></div>
+    <div class="slogan">他们怎么想，我们做什么<svg class="qmark" viewBox="0 0 1024 1024" width="40" height="40" aria-hidden="true"><path d="M529.175493 0c93.517592 0 169.571741 25.711649 225.0907 76.054149 56.542875 49.375468 85.32627 118.205326 83.27844 205.579427 0 69.967542-19.511274 119.286126-54.495044 165.532964l-1.023916 1.023915A1116.636456 1116.636456 0 0 1 661.829401 569.410643a232.997602 232.997602 0 0 0-60.638536 69.967542c-13.367782 28.726511-24.687734 60.581652-24.687735 94.541507 0 10.239152-8.248206 19.511274-19.511273 19.511274H443.849222a19.511274 19.511274 0 0 1-19.568158-19.511274c0-56.542875 10.296037-102.789714 28.783396-139.821315 18.544243-38.055517 69.967542-97.670137 162.461218-179.867777l2.04783-2.104715 16.439529-19.511274c26.735565-31.855141 39.079432-65.758112 39.079431-101.765798q0-67.862827-40.103347-111.03792-40.103347-40.046463-114.109665-40.046462c-60.638536 0-104.837544 18.487359-133.677823 56.542875a228.788173 228.788173 0 0 0-43.118209 122.300987c0 1.023915-1.023915 3.071746-1.023915 4.095661A77.305601 77.305601 0 1 1 186.846496 316.617347c4.038777-96.646222 34.870002-171.676456 92.436793-227.195416Q371.890734 0 529.175493 0z m-34.983771 831.646714h7.224291c52.39033 1.023915 93.517592 46.246838 92.493677 99.661083A96.304917 96.304917 0 0 1 501.416013 1023.915243a95.736075 95.736075 0 0 1-99.717968-92.550562 96.361801 96.361801 0 0 1 92.493677-99.717967z" fill="#FF5069"/></svg></div>
+    <div class="hint">他们，全球 50 位洞察者</div>
+    <div class="meta">{{META}}</div>
+  </div>
+  <script>
+    var t = document.querySelector('.title');
+    var n = t.textContent.trim().length;
+    if (n >= 16) { t.style.fontSize = '52px'; }
+    else if (n >= 10) { t.style.fontSize = '60px'; }
+  </script>
+</body>
+</html>

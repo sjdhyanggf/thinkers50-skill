@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <!-- 安吉拉·达克沃斯：中年女性、齐肩金褐发、黑框眼镜 -->
+  <path d="M58 240 C58 194 88 174 120 174 C152 174 182 194 182 240 Z" fill="#7A4A86" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M100 174 L112 204 L128 174" fill="#2B7A78" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>
+  <!-- 头发（金褐发，覆盖头顶、垂到脸颊两侧齐肩） -->
+  <path d="M60 108 C58 56 84 38 120 38 C156 38 182 56 180 108 C184 60 154 44 120 44 C86 44 56 60 60 108 Z" fill="#8A5A2B"/>
+  <path d="M60 108 C58 140 64 166 76 172 C82 174 86 170 82 160 C76 146 72 128 72 112 Z" fill="#8A5A2B" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M180 108 C182 140 176 166 164 172 C158 174 154 170 158 160 C164 146 168 128 168 112 Z" fill="#8A5A2B" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="120" cy="116" rx="50" ry="52" fill="#EFD3B0" stroke="#2b2b2b" stroke-width="5"/>
+  <!-- 眉毛 -->
+  <path d="M84 92 Q97 86 110 92" stroke="#2b2b2b" stroke-width="4" fill="none"/>
+  <path d="M130 92 Q143 86 156 92" stroke="#2b2b2b" stroke-width="4" fill="none"/>
+  <!-- 黑框眼镜 -->
+  <rect x="76" y="98" width="38" height="30" rx="8" fill="none" stroke="#2b2b2b" stroke-width="5"/>
+  <rect x="126" y="98" width="38" height="30" rx="8" fill="none" stroke="#2b2b2b" stroke-width="5"/>
+  <line x1="114" y1="112" x2="126" y2="112" stroke="#2b2b2b" stroke-width="4"/>
+  <line x1="76" y1="102" x2="68" y2="98" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round"/>
+  <line x1="164" y1="102" x2="172" y2="98" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round"/>
+  <!-- 眼睛 -->
+  <circle cx="95" cy="113" r="5" fill="#2b2b2b"/>
+  <circle cx="145" cy="113" r="5" fill="#2b2b2b"/>
+  <!-- 鼻子 -->
+  <path d="M116 120 C118 128 116 132 123 132" stroke="#2b2b2b" stroke-width="4" fill="none"/>
+  <!-- 嘴 -->
+  <path d="M111 142 Q120 150 129 142" stroke="#2b2b2b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- 耳环点缀 -->
+  <circle cx="82" cy="152" r="4" fill="#B87333" stroke="#2b2b2b" stroke-width="3"/>
+  <circle cx="158" cy="152" r="4" fill="#B87333" stroke="#2b2b2b" stroke-width="3"/>
+</svg>

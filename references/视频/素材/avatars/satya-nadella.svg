@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <!-- 萨提亚·纳德拉：印度裔深肤色、黑灰短发（发际线较高）、不戴眼镜 -->
+  <path d="M58 240 C58 196 88 176 120 176 C152 176 182 196 182 240 Z" fill="#2F4858" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M104 176 L114 206 L126 176" fill="#6A8FA8" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="120" cy="112" rx="52" ry="56" fill="#B07A55" stroke="#2b2b2b" stroke-width="5"/>
+  <!-- 黑灰短发（顶部略薄、发际线较高露出前额） -->
+  <path d="M66 108 C64 60 86 42 120 42 C154 42 176 60 174 108 C172 66 152 52 120 52 C88 52 68 66 66 108 Z" fill="#3A3A3A"/>
+  <path d="M88 66 C84 80 72 84 60 82" fill="none" stroke="#3A3A3A" stroke-width="4" stroke-linecap="round"/>
+  <!-- 眉毛 -->
+  <path d="M82 88 Q95 82 108 88" stroke="#2b2b2b" stroke-width="4" fill="none"/>
+  <path d="M132 88 Q145 82 158 88" stroke="#2b2b2b" stroke-width="4" fill="none"/>
+  <!-- 眼睛（上眼睑线+瞳孔，不戴眼镜） -->
+  <path d="M84 106 Q94 102 104 106" stroke="#2b2b2b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M136 106 Q146 102 156 106" stroke="#2b2b2b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <circle cx="94" cy="110" r="5" fill="#2b2b2b"/>
+  <circle cx="146" cy="110" r="5" fill="#2b2b2b"/>
+  <!-- 鼻子 -->
+  <path d="M116 118 C118 128 116 132 123 132" stroke="#2b2b2b" stroke-width="4" fill="none"/>
+  <!-- 嘴（温和微笑） -->
+  <path d="M110 140 Q120 148 130 141" stroke="#2b2b2b" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>

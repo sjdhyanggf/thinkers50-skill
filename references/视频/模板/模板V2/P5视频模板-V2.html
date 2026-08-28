@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>P5 收尾屏模板-V2 · 他们怎么想，我们做什么</title>
+<!-- P5 V2 处方：品牌句=快乐体(E001) E207 放大进入 + 四角星(E411)增多；下期见=快乐体 弹跳落地(E205)
+     字体限 快乐体+黄油体，基础风格(手绘/配色/顶栏)不变 -->
+<link rel="stylesheet" href="../../素材/fonts/zcool-kuaile/index.css">
+<link rel="stylesheet" href="../../素材/fonts/zcool-qingke-huangyou/index.css">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    width:1080px; height:1920px; overflow:hidden;
+    font-family:"楷体","KaiTi","Microsoft YaHei",serif;
+    color:#2b2b2b; background-color:#FBF8F1;
+    background-image:
+      linear-gradient(rgba(43,43,43,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43,43,43,.05) 1px, transparent 1px);
+    background-size:28px 28px;
+    padding:44px 88px 40px;
+    display:flex; flex-direction:column;
+  }
+  .script { font-family:'ZCOOL KuaiLe',"楷体","KaiTi",serif; }
+  .tag    { font-family:'ZCOOL QingKe HuangYou',"楷体","KaiTi",serif; }
+
+  /* ===== 固定顶栏（不变） ===== */
+  .topbar { display:flex; align-items:center; gap:26px; flex-shrink:0; margin-top:56px; }
+  .sticker {
+    width:120px; height:120px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sticker img { width:120px; height:120px; object-fit:contain; }
+  .brand-name { font-size:38px; font-weight:bold; letter-spacing:1px; }
+  .brand-sub { margin-top:5px; font-size:28px; color:#B87214; font-weight:bold; }
+
+  /* ===== P5 舞台 ===== */
+  .stage { flex:1; position:relative; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; padding-top:430px; }
+  .close-block { position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; }
+
+  /* 四角星 E411 氛围（V2 增多） */
+  .star { position:absolute; width:60px; height:60px; color:#FDBA3E; animation:twinkle 1.6s ease-in-out infinite; }
+  .star.s1 { left:-150px; top:-30px; width:70px; height:70px; }
+  .star.s2 { right:-160px; top:40px; width:50px; height:50px; animation-delay:.3s; }
+  .star.s3 { left:-120px; bottom:10px; width:44px; height:44px; animation-delay:.6s; }
+  .star.s4 { right:-110px; bottom:-30px; width:64px; height:64px; animation-delay:.9s; }
+  @keyframes twinkle { 0%,100% { opacity:.35; transform:scale(.8) rotate(0deg); } 50% { opacity:1; transform:scale(1.1) rotate(20deg); } }
+
+  /* 品牌句 E001 快乐体 + E207 放大进入 + 动态椭圆描边 E104（保留，与 V1 一致）+ 橙字 */
+  .brandq { position:relative; display:inline-block; font-size:84px; font-weight:bold; line-height:1.5; color:#2b2b2b; transform-origin:center; }
+  .brandq .cur { color:#B87214; }
+  .brandq svg { position:absolute; left:-20px; right:-20px; top:-22px; bottom:-18px; width:calc(100% + 40px); height:calc(100% + 40px); }
+  /* dasharray/offset 取 2400：V2 字号(84)使椭圆周长 ~2000，须大于周长才能初始完全隐藏、draw 时从 0 重画 */
+  .brandq ellipse { stroke:#FDBA3E; stroke-width:9; fill:none; stroke-linecap:round; stroke-dasharray:2400; stroke-dashoffset:2400; }
+
+  /* 下期见 快乐体 弹跳落地 */
+  .sig { margin-top:70px; font-size:52px; font-weight:bold; color:#2b2b2b; }
+  .sig .cur { color:#B87214; }
+
+  /* ===== 动画 ===== */
+  .anim-zoom { animation:zoom .6s cubic-bezier(.22,1.4,.4,1) both; transform-origin:center; }
+  @keyframes zoom { from { opacity:0; transform:scale(.4); } to { opacity:1; transform:scale(1); } }
+  .anim-drop { animation:drop .6s cubic-bezier(.22,1.6,.4,1) both; }
+  @keyframes drop {
+    0%   { opacity:0; transform:translateY(-70px) scale(.92); }
+    55%  { opacity:1; transform:translateY(10px) scale(1.03); }
+    78%  { transform:translateY(-5px) scale(1); }
+    100% { opacity:1; transform:none; }
+  }
+  #qEllipse.anim-draw { animation:draw 1s ease forwards; }
+  @keyframes draw { from { stroke-dashoffset:2400; } to { stroke-dashoffset:0; } }
+</style>
+</head>
+<body>
+  <!-- 固定顶栏 -->
+  <div class="topbar">
+    <div class="sticker"><img src="../../素材/图片拟人化与动画生成.png" alt="logo"></div>
+    <div>
+      <div class="brand-name script" id="brandName"></div>
+      <div class="brand-sub tag" id="brandSub"></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="close-block">
+      <svg class="star s1" viewBox="0 0 100 100"><path d="M50 2 L61 39 L98 50 L61 61 L50 98 L39 61 L2 50 L39 39 Z" fill="currentColor"/></svg>
+      <svg class="star s2" viewBox="0 0 100 100"><path d="M50 2 L61 39 L98 50 L61 61 L50 98 L39 61 L2 50 L39 39 Z" fill="currentColor"/></svg>
+      <svg class="star s3" viewBox="0 0 100 100"><path d="M50 2 L61 39 L98 50 L61 61 L50 98 L39 61 L2 50 L39 39 Z" fill="currentColor"/></svg>
+      <svg class="star s4" viewBox="0 0 100 100"><path d="M50 2 L61 39 L98 50 L61 61 L50 98 L39 61 L2 50 L39 39 Z" fill="currentColor"/></svg>
+      <div class="brandq script" id="quote">
+        <svg preserveAspectRatio="none"><ellipse id="qEllipse" cx="50%" cy="50%" rx="49%" ry="49%"/></svg>
+      </div>
+      <div class="sig script" id="sig"></div>
+    </div>
+  </div>
+
+<script src="../../规范/视频结构步骤3.js"></script>
+<script src="../p-anim.js"></script>
+<script>
+  /* P5 V2 由 视频结构步骤3.js 驱动（screen=p5）；at 换算为相对屏开始
+     quote=*词* 橙字 + E207 放大进入；sig=快乐体 E205 弹跳落地 */
+  const S = window.COPY.screens.find(s => s.screen === 'p5');
+  const rel = a => a - S.at;
+
+  const $ = id => document.getElementById(id);
+
+  function rich(text, cls) {
+    const parts = text.split('*');
+    let html = '';
+    for (let i = 0; i < parts.length; i++)
+      html += i % 2 === 1 ? `<span class="${cls}">${parts[i]}</span>` : parts[i];
+    return html;
+  }
+
+  /* 动画计划：id / 动画类 / 相对屏 delay */
+  const PLAN = [
+    ['quote', 'anim-zoom', rel(S.quote.at)],
+    ['qEllipse', 'anim-draw', 700],
+    ['sig', 'anim-drop', rel(S.sig.at)]
+  ];
+
+  function reset() {
+    $('brandName').textContent = window.COPY.brandName;
+    $('brandSub').textContent = window.COPY.brandSub;
+    const q = $('quote');
+    const svg = q.querySelector('svg');
+    q.innerHTML = rich(S.quote.text, 'cur');
+    q.appendChild(svg);
+    $('sig').innerHTML = rich(S.sig.text, 'cur');
+
+    PLAN.forEach(([id, cls, delay]) => {
+      const el = $(id);
+      if (!el) return;
+      el.classList.remove('anim-zoom', 'anim-drop', 'anim-draw');
+      void el.offsetWidth;
+      el.style.animationDelay = delay + 'ms';
+      el.classList.add(cls);
+    });
+  }
+
+  reset();
+
+  /* 视频模式：render_frames 逐帧驱动。dt=相对屏开始；zoom/drop/draw 用 JS 复刻 CSS 动画。 */
+  window.__setTime = function (rt) {
+    const dt = rt - S.at;
+    PLAN.forEach(([id, cls, delay]) => {
+      const el = $(id);
+      if (!el) return;
+      el.classList.remove('anim-zoom', 'anim-drop', 'anim-draw');
+      if (cls === 'anim-zoom') PA.zoom(el, dt, delay, 600);
+      else if (cls === 'anim-drop') PA.drop(el, dt, delay, 600);
+      else if (cls === 'anim-draw') PA.draw(el, dt, delay, 1000, 2400);
+    });
+    /* 四角星闪烁仅装饰，视频中保持静态可见 */
+    document.querySelectorAll('.star').forEach(function (st) {
+      st.style.animation = 'none';
+      st.style.opacity = .85;
+    });
+  };
+</script>
+</body>
+</html>

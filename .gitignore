@@ -1,0 +1,16 @@
+# 敏感与临时文件
+DOUBAO_API_KEY.txt
+.env
+*.log
+
+# Python
+__pycache__/
+*.pyc
+
+# 产物（不入库）
+output/
+library/
+.tmp/
+
+# 工具
+.DS_Store

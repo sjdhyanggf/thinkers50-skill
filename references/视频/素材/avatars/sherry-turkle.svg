@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <!-- 雪莉·特克尔：白种女性、银白齐肩短发、细框眼镜 -->
+  <path d="M62 240 C62 192 92 174 120 174 C148 174 178 192 178 240 Z" fill="#6A4A6A" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M107 174 L116 204 L125 174" fill="#C9AEC9" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="120" cy="110" rx="48" ry="54" fill="#F3DFC4" stroke="#2b2b2b" stroke-width="5"/>
+  <!-- 银白齐肩短发：头顶 + 两侧垂至肩 -->
+  <path d="M72 96 C70 50 92 40 120 40 C148 40 170 50 168 96 C166 60 148 48 120 48 C92 48 74 60 72 96" fill="#D8D8D8"/>
+  <path d="M72 96 C68 120 70 144 80 158 C86 150 84 132 84 116 C84 106 76 100 72 96" fill="#D8D8D8"/>
+  <path d="M168 96 C172 120 170 144 160 158 C154 150 156 132 156 116 C156 106 164 100 168 96" fill="#D8D8D8"/>
+  <!-- 眉毛 -->
+  <path d="M94 100 Q104 94 114 100" stroke="#A9A294" stroke-width="3.5" fill="none"/>
+  <path d="M126 100 Q136 94 146 100" stroke="#A9A294" stroke-width="3.5" fill="none"/>
+  <!-- 细框眼镜 -->
+  <circle cx="105" cy="113" r="15" fill="rgba(255,255,255,.25)" stroke="#2b2b2b" stroke-width="3.5"/>
+  <circle cx="135" cy="113" r="15" fill="rgba(255,255,255,.25)" stroke="#2b2b2b" stroke-width="3.5"/>
+  <path d="M120 111 L120 119" stroke="#2b2b2b" stroke-width="3"/>
+  <path d="M90 113 L76 107" stroke="#2b2b2b" stroke-width="3"/>
+  <path d="M150 113 L164 107" stroke="#2b2b2b" stroke-width="3"/>
+  <!-- 眼睛 -->
+  <circle cx="105" cy="113" r="4.5" fill="#2b2b2b"/>
+  <circle cx="135" cy="113" r="4.5" fill="#2b2b2b"/>
+  <!-- 鼻子 -->
+  <path d="M121 124 C123 134 119 138 116 140" stroke="#2b2b2b" stroke-width="4" fill="none"/>
+  <!-- 嘴（温和微笑） -->
+  <path d="M109 148 Q120 156 131 149" stroke="#2b2b2b" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>

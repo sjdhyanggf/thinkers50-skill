@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>P4 行动屏模板-V2 · 他们怎么想，我们做什么</title>
+<!-- P4 V2 处方：行动条=便签(E306)居中堆叠+左右微旋转交错；依次弹跳落地(E205)；核心词放大(E109)；foot 印章(E307)
+     字体限 快乐体(E001)+黄油体(E002)，基础风格(手绘/配色/顶栏)不变 -->
+<link rel="stylesheet" href="../../素材/fonts/zcool-kuaile/index.css">
+<link rel="stylesheet" href="../../素材/fonts/zcool-qingke-huangyou/index.css">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    width:1080px; height:1920px; overflow:hidden;
+    font-family:"楷体","KaiTi","Microsoft YaHei",serif;
+    color:#2b2b2b; background-color:#FBF8F1;
+    background-image:
+      linear-gradient(rgba(43,43,43,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43,43,43,.05) 1px, transparent 1px);
+    background-size:28px 28px;
+    padding:44px 88px 40px;
+    display:flex; flex-direction:column;
+  }
+  .script { font-family:'ZCOOL KuaiLe',"楷体","KaiTi",serif; }
+  .tag    { font-family:'ZCOOL QingKe HuangYou',"楷体","KaiTi",serif; }
+
+  /* ===== 固定顶栏（不变） ===== */
+  .topbar { display:flex; align-items:center; gap:26px; flex-shrink:0; margin-top:56px; }
+  .sticker {
+    width:120px; height:120px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sticker img { width:120px; height:120px; object-fit:contain; }
+  .brand-name { font-size:38px; font-weight:bold; letter-spacing:1px; }
+  .brand-sub { margin-top:5px; font-size:28px; color:#B87214; font-weight:bold; }
+
+  /* ===== P4 舞台 ===== */
+  .stage { flex:1; position:relative; display:flex; flex-direction:column; justify-content:center; align-items:center; transform:translateY(-150px); }
+
+  .act { width:100%; display:flex; flex-direction:column; align-items:center; text-align:center; }
+
+  /* 标题 E001 快乐体 + 橙字 */
+  .act-title { font-size:76px; font-weight:bold; color:#2b2b2b; }
+  .act-title .cur { color:#B87214; }
+
+  /* 行动卡：便签 E306 居中堆叠，左右微旋转交错 */
+  .act-points { width:100%; margin-top:64px; display:flex; flex-direction:column; align-items:center; gap:44px; }
+  .act-row {
+    position:relative; display:flex; align-items:center; justify-content:center; gap:26px;
+    width:910px; padding:30px 46px 30px 40px;
+    background:#FFF8E8; border:3px solid #2b2b2b;
+    box-shadow:5px 6px 0 rgba(43,43,43,.09); text-align:left;
+  }
+  .act-row.r1 { transform:rotate(-1.5deg); }
+  .act-row.r2 { transform:rotate(1.2deg); }
+  .act-row.r3 { transform:rotate(-1.1deg); }
+  .act-row::before { /* 胶带 */
+    content:''; position:absolute; top:-15px; left:50%; transform:translateX(-50%) rotate(-2deg);
+    width:130px; height:30px; background:rgba(253,186,62,.55);
+    border:2px solid rgba(43,43,43,.16); border-radius:3px;
+  }
+  .pt-num {
+    width:66px; height:66px; flex-shrink:0;
+    background:#FDBA3E; border:3px solid #2b2b2b;
+    border-radius:60% 40% 55% 45%/45% 55% 40% 60%;
+    box-shadow:4px 5px 0 rgba(43,43,43,.10);
+    font-size:38px; font-weight:bold; color:#2b2b2b;
+    display:inline-flex; align-items:center; justify-content:center; transform:rotate(-3deg); line-height:1;
+  }
+  .act-t { font-size:50px; font-weight:bold; color:#2b2b2b; line-height:1.4; }
+  /* E109 核心词放大：*词* → 放大 + 微旋转 */
+  .big { display:inline-block; font-size:62px; color:#B87214; transform:rotate(-2deg); }
+
+  /* foot E307 印章（黄油体） */
+  .act-foot { margin-top:78px; }
+  .stamp {
+    display:inline-block; border:6px solid #E05B4D; border-radius:50%;
+    padding:26px 40px; font-size:46px; font-weight:bold; color:#E05B4D;
+    transform:rotate(-8deg); letter-spacing:2px;
+    box-shadow:inset 0 0 0 4px rgba(224,91,77,.22), 5px 6px 0 rgba(43,43,43,.08);
+  }
+
+  /* ===== 动画 ===== */
+  .anim-pop  { animation:pop  .45s ease both; }
+  @keyframes pop { from { opacity:0; transform:translateY(40px) scale(.96); } to { opacity:1; transform:none; } }
+  .anim-drop { animation:drop .6s cubic-bezier(.22,1.6,.4,1) both; }
+  @keyframes drop {
+    0%   { opacity:0; transform:translateY(-70px) scale(.92); }
+    55%  { opacity:1; transform:translateY(10px) scale(1.03); }
+    78%  { transform:translateY(-5px) scale(1); }
+    100% { opacity:1; transform:none; }
+  }
+  .anim-stamp { animation:stamp .4s cubic-bezier(.25,1.1,.4,1) both; }
+  @keyframes stamp {
+    0%   { opacity:0; transform:scale(1.7) rotate(3deg); }
+    60%  { opacity:1; transform:scale(.92) rotate(-9deg); }
+    100% { opacity:1; transform:scale(1) rotate(-8deg); }
+  }
+  .act-row.r1.anim-drop, .act-row.r2.anim-drop, .act-row.r3.anim-drop { transform:none; }
+</style>
+</head>
+<body>
+  <!-- 固定顶栏 -->
+  <div class="topbar">
+    <div class="sticker"><img src="../../素材/图片拟人化与动画生成.png" alt="logo"></div>
+    <div>
+      <div class="brand-name script" id="brandName"></div>
+      <div class="brand-sub tag" id="brandSub"></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="act">
+      <div class="act-title script" id="title"></div>
+      <div class="act-points">
+        <div class="act-row r1" id="r0"><span class="pt-num tag">1</span><span class="act-t script"></span></div>
+        <div class="act-row r2" id="r1"><span class="pt-num tag">2</span><span class="act-t script"></span></div>
+        <div class="act-row r3" id="r2"><span class="pt-num tag">3</span><span class="act-t script"></span></div>
+      </div>
+      <div class="act-foot">
+        <span class="stamp tag" id="foot"></span>
+      </div>
+    </div>
+  </div>
+
+<script src="../../规范/视频结构步骤3.js"></script>
+<script src="../p-anim.js"></script>
+<script>
+  /* P4 V2 由 视频结构步骤3.js 驱动（screen=p4）；at 换算为相对屏开始
+     title=*词* 橙字；行动条 *词* → E109 放大(.big)；foot=印章 */
+  const S = window.COPY.screens.find(s => s.screen === 'p4');
+  const rel = a => a - S.at;
+  const brandSub = window.COPY.subs[window.COPY.screens.findIndex(s => s.screen === 'p4')];
+
+  const $ = id => document.getElementById(id);
+
+  function rich(text, cls) {
+    const parts = text.split('*');
+    let html = '';
+    for (let i = 0; i < parts.length; i++)
+      html += i % 2 === 1 ? `<span class="${cls}">${parts[i]}</span>` : parts[i];
+    return html;
+  }
+
+  /* 动画计划：id / 动画类 / 相对屏 delay */
+  const PLAN = [
+    ['title', 'anim-pop', rel(S.title.at)],
+    ['r0', 'anim-drop', rel(S.items[0].at)],
+    ['r1', 'anim-drop', rel(S.items[1].at)],
+    ['r2', 'anim-drop', rel(S.items[2].at)],
+    ['foot', 'anim-stamp', rel(S.foot.at)]
+  ];
+
+  function reset() {
+    $('brandName').textContent = window.COPY.brandName;
+    $('brandSub').textContent = brandSub;
+    $('title').innerHTML = rich(S.title.text, 'cur');
+    ['r0','r1','r2'].forEach((id, i) => {
+      $(id).querySelector('.act-t').innerHTML = rich(S.items[i].text, 'big');
+    });
+    $('foot').textContent = S.foot.text;
+
+    PLAN.forEach(([id, cls, delay]) => {
+      const el = $(id);
+      if (!el) return;
+      el.classList.remove('anim-pop', 'anim-drop', 'anim-stamp');
+      void el.offsetWidth;
+      el.style.animationDelay = delay + 'ms';
+      el.classList.add(cls);
+    });
+  }
+
+  reset();
+
+  /* 视频模式：render_frames 逐帧驱动。dt=相对屏开始；pop/drop/stamp 用 JS 复刻 CSS 动画。 */
+  window.__setTime = function (rt) {
+    const dt = rt - S.at;
+    PLAN.forEach(([id, cls, delay]) => {
+      const el = $(id);
+      if (!el) return;
+      el.classList.remove('anim-pop', 'anim-drop', 'anim-stamp');
+      if (cls === 'anim-pop') PA.pop(el, dt, delay, 450);
+      else if (cls === 'anim-drop') PA.drop(el, dt, delay, 600);
+      else if (cls === 'anim-stamp') PA.stamp(el, dt, delay, 400);
+    });
+  };
+</script>
+</body>
+</html>
